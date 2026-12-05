@@ -51,7 +51,11 @@ const ODEV_CSS = `
 .od-seg button.sec.arti{background:#16a34a; border-color:#16a34a; color:#fff;}
 .od-seg button.sec.yarim{background:#f59e0b; border-color:#f59e0b; color:#fff;}
 .od-seg button.sec.eksi{background:#dc2626; border-color:#dc2626; color:#fff;}
-.od-puan{width:78px !important; flex:0 0 auto; text-align:center;}
+.od{color-scheme:light;}
+.od .od-puan{width:84px !important; flex:0 0 auto; height:40px; margin:0; padding:6px 8px; border:2px solid #cbd5e1; border-radius:9px; background:#fff; color:#1e293b; -webkit-text-fill-color:#1e293b; opacity:1; font-size:16px; font-weight:700; font-family:inherit; text-align:center; font-variant-numeric:tabular-nums;}
+.od .od-puan:focus{border-color:var(--brand, #2e3192); outline:none; box-shadow:0 0 0 3px rgba(46,49,146,.12);}
+.od .od-puan::placeholder{color:#94a3b8; -webkit-text-fill-color:#94a3b8; font-weight:500; font-size:13px;}
+.od .od-satir.degisti .od-puan{border-color:#f59e0b; background:#fffbeb;}
 .od-kaydet{position:sticky; bottom:0; background:#fff; padding:10px 0; border-top:1px solid #e2e8f0; display:flex; gap:8px; flex-wrap:wrap; z-index:2;}
 .od-cizelge td,.od-cizelge th{white-space:nowrap; text-align:center;}
 .od-cizelge td.ad,.od-cizelge th.ad{text-align:left; position:sticky; left:0; background:#fff; z-index:1;}
