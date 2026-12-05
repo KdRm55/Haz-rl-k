@@ -335,3 +335,25 @@ export const taramaGorselleri = pgTable('tarama_gorselleri', {
   boyut: integer('boyut').notNull().default(0),
   veri: text('veri').notNull()   // base64
 }, t => [index('tarama_gorselleri_evrak_idx').on(t.evrakNo)]).enableRLS();
+
+/* ---------- Ödevler ---------- */
+/** Bir dersin bir sınıfa verdiği ödev. "+/-" ödevinde işaret (+ yaptı, Y yarım, - yapmadı), not ödevinde 0–max puan girilir. */
+export const odevler = pgTable('odevler', {
+  id: serial('id').primaryKey(),
+  ders: text('ders').notNull(),
+  sinif: text('sinif').notNull(),                 // sınıf adı ("Hazırlık A")
+  baslik: text('baslik').notNull(),
+  tarih: text('tarih').notNull().default(''),     // yyyy-mm-dd
+  tur: text('tur').notNull().default('not'),      // 'arti' | 'not'
+  max: integer('max').notNull().default(100),
+  olusturan: text('olusturan').notNull().default(''),
+  olusturma: timestamp('olusturma', { withTimezone: true }).notNull().defaultNow()
+}, t => [index('odevler_ders_sinif_idx').on(t.ders, t.sinif)]).enableRLS();
+
+/** Öğrencinin ödevdeki işareti ya da puanı. Satır yoksa henüz girilmemiştir; öğrenci sınıf değiştirse de numarasıyla kalır. */
+export const odevNotlari = pgTable('odev_notlari', {
+  odevId: integer('odev_id').notNull().references(() => odevler.id, { onDelete: 'cascade' }),
+  no: text('no').notNull(),
+  deger: text('deger').notNull(),                 // '+' | 'Y' | '-' | puan ("85", "72.5")
+  zaman: timestamp('zaman', { withTimezone: true }).notNull().defaultNow()
+}, t => [primaryKey({ columns: [t.odevId, t.no] }), index('odev_notlari_no_idx').on(t.no)]).enableRLS();

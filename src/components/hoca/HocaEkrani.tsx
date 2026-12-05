@@ -9,6 +9,7 @@ import { ProgramA4Stil, ProgramCiktiDugmeleri, ProgramOnizleme, useProgramCikti,
 import type { HocaBaslangic, HocaProgramSatiri } from '@/lib/hoca';
 import type { TelafiGirdisi } from '@/lib/sirku-kurallari';
 import type { ProgramSecenek } from '@/lib/yazdirma/program-a4';
+import { OdevSekmesi } from '@/components/odev/OdevSekmesi';
 import { DonemSekmesi } from '@/components/yonetim/DonemSekmesi';
 import { OptikSekmesi } from '@/components/yonetim/OptikSekmesi';
 import { OturumDustu } from '@/components/yonetim/ortak';
@@ -17,7 +18,7 @@ import { YoklamaHoca } from '@/components/yoklama/YoklamaHoca';
 import { HocaKabuk } from './Kabuk';
 import { SirkuSonuc, type SirkuVerisi } from './SirkuSonuc';
 
-type Sekme = 'auto' | 'manual' | 'program' | 'yoklama' | 'sinav' | 'optik';
+type Sekme = 'auto' | 'manual' | 'program' | 'yoklama' | 'sinav' | 'optik' | 'odev';
 const TUMU = '__TUMU__';
 
 /** Yerel saate göre bu haftanın pazartesisi. */
@@ -201,14 +202,14 @@ export function HocaEkrani({ b, kim }: { b: HocaBaslangic; kim: string }) {
   }
 
   const sekmeSec = (s: Sekme) => { setSekme(s); setSonuc(null); };
-  const SEKMELER: [Sekme, string][] = [['auto', 'Haftalık programdan'], ['manual', 'Telafi / manuel giriş'], ['program', 'Ders programım'], ['yoklama', 'Yoklama'], ['sinav', 'Sınavlarım'], ['optik', 'Optik ve kitapçık']];
+  const SEKMELER: [Sekme, string][] = [['auto', 'Haftalık programdan'], ['manual', 'Telafi / manuel giriş'], ['program', 'Ders programım'], ['yoklama', 'Yoklama'], ['sinav', 'Sınavlarım'], ['optik', 'Optik ve kitapçık'], ['odev', 'Ödevler']];
 
   return (
     <HocaKabuk>
       <div className="workspace">
         {b.rol === 'admin' && (
           <div className="yonetici-modu" role="note">
-            <strong>Yönetici modu.</strong> Yönetici hesabıyla girdiğiniz için bütün öğretim elemanlarının derslerini, yoklamalarını ve sınavlarını görür ve değiştirebilirsiniz.
+            <strong>Yönetici modu.</strong> Yönetici hesabıyla girdiğiniz için bütün öğretim elemanlarının derslerini, yoklamalarını, sınavlarını ve ödevlerini görür ve değiştirebilirsiniz.
             Bir hocanın yalnızca kendi derslerini gördüğü ekran için o hocanın hesabıyla girin; hocanın dersleri yönetim panelindeki &quot;Kullanıcılar&quot; sekmesinden atanır.
           </div>
         )}
@@ -245,6 +246,13 @@ export function HocaEkrani({ b, kim }: { b: HocaBaslangic; kim: string }) {
             <p className="panel-desc">Sınav yapılan dersiniz için cevap anahtarını, taranmış optikleri ve soru kitapçığı PDF&apos;lerini yükleyin; puanları sınava yazın ve öğrencilere yayınlayın. Yalnızca kendi derslerinizin ve şubelerinizin öğrencileri görünür.</p>
             <OturumDustu.Provider value={() => router.refresh()}>
               <div className="ykap"><style>{SINAV_CSS}</style><OptikSekmesi /></div>
+            </OturumDustu.Provider>
+          </div>
+        )}
+        {sekme === 'odev' && (
+          <div className="panel active">
+            <OturumDustu.Provider value={() => router.refresh()}>
+              <div className="ykap"><style>{SINAV_CSS}</style><OdevSekmesi /></div>
             </OturumDustu.Provider>
           </div>
         )}

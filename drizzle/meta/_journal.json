@@ -92,6 +92,13 @@
       "when": 1795269510678,
       "tag": "0012_optik_kitapcik",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796476831461,
+      "tag": "0013_odevler",
+      "breakpoints": true
     }
   ]
 }

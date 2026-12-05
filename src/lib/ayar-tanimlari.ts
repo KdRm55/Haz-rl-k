@@ -44,5 +44,7 @@ export const OG_BOLUM_TANIMLARI = [
   { ad: 'duyurular', anahtar: 'OGRENCI_GOSTER_DUYURULAR', baslik: 'Sınıfa ve öğrenciye özel duyurular',
     aciklama: 'Sorgudan sonra gösterilen, sınıfa ya da öğrenci grubuna özel duyurular. Herkese açık genel duyurular "Duyurular" sekmesinden yönetilir.' },
   { ad: 'devamsizlik', anahtar: 'OGRENCI_GOSTER_DEVAMSIZLIK', baslik: 'Devamsızlığım',
-    aciklama: 'Ders ders devamsızlık saatleri ve sınıra kalan hak (öğrenci yalnızca kendi devamsızlığını görür).' }
+    aciklama: 'Ders ders devamsızlık saatleri ve sınıra kalan hak (öğrenci yalnızca kendi devamsızlığını görür).' },
+  { ad: 'odevler', anahtar: 'OGRENCI_GOSTER_ODEVLER', baslik: 'Ödevlerim',
+    aciklama: 'Ders ders verilen ödevler ve öğrencinin ödev notları (+ / yarım / - işaretleri ve puanlar; öğrenci yalnızca kendi notlarını görür).' }
 ] as const;

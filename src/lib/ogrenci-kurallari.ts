@@ -70,6 +70,7 @@ export function gorunumUygula(r: SorguSonucu): SorguSonucu {
     if (!g.derslik) { o.derslik = ''; o.program = o.program.map(x => ({ ...x, derslik: '' })); }
     if (!g.program) o.program = [];
     if (!g.devamsizlik) o.devamsizlik = null;
+    if (!g.odevler) o.odevler = null;
   }
   if (!g.sinavlar) {
     // Muafiyet sonucu kendi ayarıyla yönetilir: yalnızca durum mesajı için sonuç kalır; sınav yerleri ve dönem sınavları gönderilmez

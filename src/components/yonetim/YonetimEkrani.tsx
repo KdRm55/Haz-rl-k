@@ -6,6 +6,7 @@ import { HesapCubugu } from '@/components/HesapFormlari';
 import { panelOzetiIslemi } from '@/app/yonetim/islemler';
 import { AktarimSekmesi } from './AktarimSekmesi';
 import { AyarlarSekmesi } from './AyarlarSekmesi';
+import { OdevSekmesi } from '@/components/odev/OdevSekmesi';
 import { DonemSekmesi } from './DonemSekmesi';
 import { DuyurularSekmesi } from './DuyurularSekmesi';
 import { GorunumSekmesi } from './GorunumSekmesi';
@@ -24,7 +25,7 @@ import { SinifOlusturmaSekmesi } from './SinifOlusturmaSekmesi';
 import { YoklamaSekmesi } from './YoklamaSekmesi';
 
 const SEKMELER = [
-  ['ogrenci', 'Öğrenci listesi'], ['aktarim', 'Liste yükle'], ['sinav', 'Sınav ve muafiyet'], ['olustur', 'Sınıf oluşturma'], ['degisim', 'Sınıf değişikliği'], ['donem', 'Dönem sınavları'], ['syer', 'Sınav yerleri'], ['optik', 'Optikler'], ['yoklama', 'Yoklama'], ['sinif', 'Sınıflar'], ['program', 'Ders programı'],
+  ['ogrenci', 'Öğrenci listesi'], ['aktarim', 'Liste yükle'], ['sinav', 'Sınav ve muafiyet'], ['olustur', 'Sınıf oluşturma'], ['degisim', 'Sınıf değişikliği'], ['donem', 'Dönem sınavları'], ['syer', 'Sınav yerleri'], ['optik', 'Optikler'], ['yoklama', 'Yoklama'], ['odev', 'Ödevler'], ['sinif', 'Sınıflar'], ['program', 'Ders programı'],
   ['duyuru', 'Duyurular'], ['ogrgor', 'Öğrenci ekranı'], ['hesap', 'Kullanıcılar'], ['ayar', 'Ayarlar'], ['kontrol', 'Sistem kontrolü']
 ] as const;
 type Sekme = (typeof SEKMELER)[number][0];
@@ -59,6 +60,7 @@ export function YonetimEkrani({ ozet, kim }: { ozet: { ogrenci: number; sinif: n
         {sekme === 'syer' && <SinavYeriSekmesi />}
         {sekme === 'optik' && <OptikSekmesi />}
         {sekme === 'yoklama' && <YoklamaSekmesi />}
+        {sekme === 'odev' && <OdevSekmesi />}
         {sekme === 'sinif' && <SiniflarSekmesi degisti={ozetYenile} />}
         {sekme === 'program' && <ProgramSekmesi />}
         {sekme === 'duyuru' && <DuyurularSekmesi />}

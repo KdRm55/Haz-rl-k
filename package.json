@@ -19,7 +19,8 @@
     "aktar": "tsx scripts/e-tablodan-aktar.ts",
     "yonetici": "tsx scripts/yonetici.ts",
     "geri-yukle": "tsx scripts/yedekten-geri-yukle.ts",
-    "tc-ozetle": "tsx scripts/tc-ozetle.ts"
+    "tc-ozetle": "tsx scripts/tc-ozetle.ts",
+    "odev-aktar": "tsx scripts/odev-defteri-aktar.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

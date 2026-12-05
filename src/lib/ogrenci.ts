@@ -11,6 +11,7 @@ import { basNorm } from './metin';
 import type { Duyuru, SinavBilgisi, SorguSonucu } from './tipler';
 import { dsOgrenciBilgi } from './donem-sinav';
 import { bagliYerBulucu, kayitsizAd, syOgrenciBilgi } from './sinav-yeri';
+import { odevOgrenci } from './odev';
 import { yoklamaOgrenci } from './yoklama';
 
 const TZ = 'Europe/Istanbul';
@@ -93,17 +94,19 @@ export async function ogrenciAra(numaraHam: string, dogrulamaHam: string, dogrul
   if (sinif?.aktif) {
     const kayit = ay.kaynak === 'proliz' ? o.tc4 : o.dogrulamaDegeri;
     if (dogrula && !dogrulamaEslesir(kayit, girilen, ay.hane)) return { bulundu: false, mesaj: genelHata };
-    const [siniflar, program, sinav, duyurular, donemSinavlari, devamsizlik] = await Promise.all([
+    const [siniflar, program, sinav, duyurular, donemSinavlari, devamsizlik, odevler] = await Promise.all([
       db.select().from(schema.siniflar).where(eq(schema.siniflar.aktif, true)),
       db.select().from(schema.hocaProgrami).orderBy(asc(schema.hocaProgrami.sira)),
       sinavBilgisi(numara, a),
       ogrenciDuyurulari('sinif', sinif.ad),
       dsOgrenciBilgi(db, numara, bagliYerBulucu(sy.yerler)).catch(e => { console.error(e); return null; }),
       // Devamsızlık yalnızca kimliği doğrulanmış öğrenciye: kendi hesabıyla girmiş ya da doğrulama açık
-      tamAd ? yoklamaOgrenci(db, a, numara, sinif.ad).catch(e => { console.error(e); return null; }) : null
+      tamAd ? yoklamaOgrenci(db, a, numara, sinif.ad).catch(e => { console.error(e); return null; }) : null,
+      // Ödev notları da yalnızca kimliği doğrulanmış öğrenciye
+      tamAd ? odevOgrenci(db, numara, sinif.ad).catch(e => { console.error(e); return null; }) : null
     ]);
     return gorunumUygula({
-      ...ortak, tur: 'sinif', sinif: sinif.ad, derslik: sinif.derslik || '-', sinav, duyurular, donemSinavlari, devamsizlik,
+      ...ortak, tur: 'sinif', sinif: sinif.ad, derslik: sinif.derslik || '-', sinav, duyurular, donemSinavlari, devamsizlik, odevler,
       program: sinifProgrami(sinif.ad, siniflar, program)
     });
   }

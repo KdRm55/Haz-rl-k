@@ -14,7 +14,7 @@ export type SinavBilgisi = {
   aciklama?: string;
 };
 
-export type Gorunum = { sinif: boolean; derslik: boolean; program: boolean; sinavlar: boolean; duyurular: boolean; devamsizlik: boolean };
+export type Gorunum = { sinif: boolean; derslik: boolean; program: boolean; sinavlar: boolean; duyurular: boolean; devamsizlik: boolean; odevler: boolean };
 
 export type OgrenciAyarlari = { dogrulama: boolean; kaynak: 'proliz' | 'sayfa'; etiket: string; hane: number };
 
@@ -41,8 +41,14 @@ export type DevamsizlikOzeti = {
     kayitlar: { iso: string; tarih: string; saat: string; durum: 'yok' | 'geldi' | 'izinli' | 'yapilmadi'; yokSaat: number; tur: string; y1?: boolean; y2?: boolean }[] }[];
 };
 
+/** Ödevlerim: ders ders ödevler ve öğrencinin işareti / puanı (deger boşsa henüz girilmedi). */
+export type OdevBilgisi = {
+  dersler: { ders: string; yapti: number; artiSayi: number; notOrt: number | null; notSayi: number;
+    odevler: { baslik: string; iso: string; tarih: string; tur: 'arti' | 'not'; max: number; deger: string }[] }[];
+};
+
 export type SorguSonucu =
-  | (Ortak & { tur: 'sinif'; sinif: string; derslik: string; program: ProgramSatiri[]; donemSinavlari: { sinavlar: DonemSinaviBilgisi[]; sonucVar: boolean } | null; devamsizlik?: DevamsizlikOzeti | null })
+  | (Ortak & { tur: 'sinif'; sinif: string; derslik: string; program: ProgramSatiri[]; donemSinavlari: { sinavlar: DonemSinaviBilgisi[]; sonucVar: boolean } | null; devamsizlik?: DevamsizlikOzeti | null; odevler?: OdevBilgisi | null })
   | (Ortak & { tur: 'muaf' | 'bekliyor' })
   /** Sistemde kaydı yok ama yayındaki bir sınav yeri listesinde var: yalnızca sınav yeri gösterilir */
   | (Ortak & { tur: 'sinavyeri' })

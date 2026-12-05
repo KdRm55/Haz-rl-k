@@ -12,7 +12,7 @@ export const YEDEK_TABLOLARI: { ad: string; tablo: Table }[] = [
   s.siniflar, s.ogrenciler, s.ayarlar, s.yetkililer, s.kullanicilar, s.erisimKodlari, s.islemKaydi, s.hocaProgrami, s.duyurular, s.sinavSonuclari,
   s.aktarimGecmisi, s.ogrenciDegisiklikleri, s.sinifTaslagi,
   s.donemSinavlari, s.donemSinavDersleri, s.donemSinavOgrencileri, s.donemSinavPuanlari, s.donemSinavYerleri,
-  s.sinavYeriListeleri, s.sinavYeriKayitlari, s.yoklamalar, s.yoklamaEvraklari, s.taramaGorselleri
+  s.sinavYeriListeleri, s.sinavYeriKayitlari, s.yoklamalar, s.yoklamaEvraklari, s.taramaGorselleri, s.odevler, s.odevNotlari
 ].map(t => ({ ad: getTableName(t), tablo: t }));
 /** Geçici kayıtlar yedeğe alınmaz (giriş denemeleri). Tarama görüntüleri isteğe bağlıdır. */
 export const GORSEL_TABLOSU = getTableName(s.taramaGorselleri);

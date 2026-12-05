@@ -11,6 +11,7 @@ import * as sn from '@/lib/siniflandirma';
 import * as y from '@/lib/yonetim';
 import * as hs from '@/lib/hesaplar';
 import * as oy from '@/lib/optik-yonetim';
+import * as od from '@/lib/odev';
 import * as yk from '@/lib/yoklama';
 import { yedekOzeti } from '@/lib/yedek';
 
@@ -134,3 +135,12 @@ export async function hesapGuncelleIslemi(id: number, v: Parameters<typeof hs.he
 export async function hesapDurumuIslemi(id: number, durum: 'aktif' | 'pasif') { return sar(() => hs.hesapDurumu(Number(id), durum === 'pasif' ? 'pasif' : 'aktif')); }
 export async function sifreSifirlaIslemi(id: number) { return sar(() => hs.sifreSifirla(Number(id))); }
 export async function hesapSilIslemi(id: number) { return sar(() => hs.hesapSil(Number(id))); }
+
+/* Ödevler (öğretim elemanı da kullanır; yetki kapsamı sunucuda) */
+export async function odevDurumIslemi() { return sar(() => od.odevDurum()); }
+export async function odevDefteriIslemi(ders: string, sinif: string) { return sar(() => od.odevDefteri(ders, sinif)); }
+export async function odevKaydetIslemi(v: od.OdevGirdisi) { return sar(() => od.odevKaydet(v)); }
+export async function odevSilIslemi(ids: number[]) { return sar(() => od.odevSil(ids)); }
+export async function odevNotKaydetIslemi(d: { odevId: number; no: string; deger: string }[]) { return sar(() => od.odevNotKaydet(d)); }
+export async function odevDefterOnizleIslemi(sayfalar: { ad: string; satirlar: string[][] }[]) { return sar(() => od.odevDefterOnizle(sayfalar)); }
+export async function odevDefterAktarIslemi(sayfalar: { ad: string; satirlar: string[][]; ders: string; sinif: string }[]) { return sar(() => od.odevDefterAktar(sayfalar)); }

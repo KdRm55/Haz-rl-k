@@ -10,12 +10,13 @@ import { LogoResmi } from '@/components/Logo';
 import type { DevamsizlikOzeti, Duyuru, ProgramSatiri } from '@/lib/tipler';
 import { Devamsizlik } from './Devamsizlik';
 import { DuyuruListesi } from './DuyuruListesi';
+import { Odevlerim, OdevOzeti } from './Odevlerim';
 import { bitisDakika, dakika, GUN_ADI, GUN_SIRA, trAnahtar } from './program';
 import { ProgramKarti } from './ProgramKarti';
 import { type Bulunan, type SinavOgesi, sinavListesi } from './sinav-listesi';
 import { Sinavlarim } from './Sinavlarim';
 
-type Bolum = 'bugun' | 'program' | 'sinav' | 'devamsizlik';
+type Bolum = 'bugun' | 'program' | 'sinav' | 'devamsizlik' | 'odev';
 
 /* ---------- Simgeler (çizgi, 24'lük) ---------- */
 const Simge = ({ d }: { d: string }) => (
@@ -25,7 +26,8 @@ const SIMGE: Record<Bolum, string> = {
   bugun: 'M4 11l8-7 8 7M6 9.5V20h4v-5h4v5h4V9.5',
   program: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   sinav: 'M8 4h8l3 3v13H5V4h3M9 11h6M9 15h6M9 7h3',
-  devamsizlik: 'M5 20V10M12 20V4M19 20v-7'
+  devamsizlik: 'M5 20V10M12 20V4M19 20v-7',
+  odev: 'M14 4l6 6L9 21H3v-6zM12 6l6 6'
 };
 
 /* ---------- Bugün: sıradaki ders ---------- */
@@ -128,6 +130,7 @@ export function OgrenciPaneli({ r, duyurular }: { r: Bulunan; duyurular: Duyuru[
     if (sinifta && g.program) b.push({ ad: 'program', et: 'Program' });
     if (sinavlar.length) b.push({ ad: 'sinav', et: 'Sınavlar', sayi: sinavlar.filter(x => !x.gecti).length || undefined });
     if (sinifta && r.devamsizlik && g.devamsizlik) b.push({ ad: 'devamsizlik', et: 'Devamsızlık' });
+    if (sinifta && r.odevler && g.odevler) b.push({ ad: 'odev', et: 'Ödevler' });
     return b;
   }, [r, g, sinifta, sinavlar]);
   const [acik, setAcik] = useState<Bolum>('bugun');
@@ -171,6 +174,7 @@ export function OgrenciPaneli({ r, duyurular }: { r: Bulunan; duyurular: Duyuru[
             <div className="op-ozetler">
               <SinavOzeti liste={sinavlar} ac={() => sec('sinav')} />
               {sinifta && g.devamsizlik && <DevamsizlikKarti d={r.devamsizlik} ac={() => sec('devamsizlik')} />}
+              {sinifta && g.odevler && <OdevOzeti o={r.odevler} ac={() => sec('odev')} />}
             </div>
             {sinifta && !program.length && !g.sinif && !g.derslik && !r.duyurular.length && !duyurular.length && <div className="bl-bos">Şu an gösterilecek bilgi bulunmuyor. Bilgiler açıklandığında burada göreceksin.</div>}
             {(r.duyurular.length > 0 || duyurular.length > 0) && (
@@ -189,6 +193,7 @@ export function OgrenciPaneli({ r, duyurular }: { r: Bulunan; duyurular: Duyuru[
         )}
         {acik === 'sinav' && <section className="op-kart"><Sinavlarim key={r.numara} r={r} liste={sinavlar} /></section>}
         {acik === 'devamsizlik' && sinifta && <section className="op-kart"><Devamsizlik d={r.devamsizlik} /></section>}
+        {acik === 'odev' && sinifta && <section className="op-kart"><Odevlerim o={r.odevler} /></section>}
 
         <div className="op-hesap"><HesapCubugu sayfa="ogrenci" kim={r.adSoyad} butonSinifi="op-cikis" /></div>
       </main>
