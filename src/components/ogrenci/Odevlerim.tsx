@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { OdevBilgisi } from '@/lib/tipler';
 
 type Ders = OdevBilgisi['dersler'][number];
@@ -36,14 +36,64 @@ function DersKarti({ d }: { d: Ders }) {
   );
 }
 
-/** "Ödevlerim": ders ders ödevler ve öğrencinin işareti ya da puanı. */
+/** Çizelge hücresi: puan çubuğuyla (100 üzerinden) ya da işaretle. */
+function CizelgeSonuc({ o }: { o: Odev }) {
+  if (!o.deger) return <span className="ov-c-bos">—</span>;
+  if (o.tur === 'not') {
+    const y = Math.max(0, Math.min(100, (Number(o.deger) / (o.max || 100)) * 100));
+    return (
+      <span className="ov-c-puan"><span><b>{sayi(Number(o.deger))}</b><small>/{o.max}</small></span>
+        <i className="ov-c-cubuk" aria-hidden="true"><i style={{ width: y + '%', background: y >= 70 ? '#16a34a' : y >= 50 ? '#f59e0b' : '#dc2626' }} /></i></span>
+    );
+  }
+  return <Sonuc o={o} />;
+}
+
+/** Bir dersin çizelgesi: ödevler tarih sırasıyla, sonuç ve dersin özeti. */
+function DersCizelgesi({ d }: { d: Ders }) {
+  const liste = d.odevler.slice().reverse();   // eskiden yeniye
+  return (
+    <div className="dv-ders">
+      <div className="dv-satir"><span className="dv-ad">{d.ders}</span>
+        <span className="dv-sayi">{d.notOrt != null ? <>Ort. {sayi(d.notOrt)}</> : `${d.odevler.length} ödev`}</span></div>
+      <div className="ov-cizelge-kap">
+        <table className="ov-cizelge">
+          <thead><tr><th>#</th><th>Ödev</th><th>Sonuç</th></tr></thead>
+          <tbody>{liste.map((o, i) => (
+            <tr key={i}><td className="ov-c-no">{i + 1}</td>
+              <td><div className="ov-l-sol"><span className="ov-l-ad">{o.baslik}</span><span className="ov-l-tarih">{o.tarih || 'Tarihsiz'}</span></div></td>
+              <td className="ov-c-sonuc"><CizelgeSonuc o={o} /></td></tr>
+          ))}</tbody>
+          <tfoot>
+            {d.notSayi > 0 && <tr><td /><td>Not ortalaman ({d.notSayi} puanlı ödev)</td><td className="ov-c-sonuc"><b>{d.notOrt != null ? sayi(d.notOrt) : '—'}</b></td></tr>}
+            {d.artiSayi > 0 && <tr><td /><td>Yapılan ödev</td><td className="ov-c-sonuc"><b>{sayi(d.yapti)}/{d.artiSayi}</b></td></tr>}
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const GORUNUM_ANAHTAR = 'hz-odev-gorunum';
+
+/** "Ödevlerim": ders ders ödevler ve öğrencinin işareti ya da puanı; liste ya da çizelge olarak. */
 export function Odevlerim({ o }: { o: OdevBilgisi | null | undefined }) {
+  const [gorunum, setGorunumHam] = useState<'liste' | 'cizelge'>('liste');
+  useEffect(() => { try { if (localStorage.getItem(GORUNUM_ANAHTAR) === 'cizelge') setGorunumHam('cizelge'); } catch { /* yok say */ } }, []);
+  const setGorunum = (g: 'liste' | 'cizelge') => { setGorunumHam(g); try { localStorage.setItem(GORUNUM_ANAHTAR, g); } catch { /* yok say */ } };
   if (!o?.dersler.length) return <><div className="bl-baslik">Ödevlerim</div><div className="bl-bos">Henüz verilen bir ödev yok. Öğretmenlerin ödev verdikçe ve notlarını girdikçe burada göreceksin.</div></>;
   return (
     <>
-      <div className="bl-baslik">Ödevlerim</div>
+      <div className="ov-baslik-satir">
+        <div className="bl-baslik">Ödevlerim</div>
+        <div className="ov-gorunum" role="tablist" aria-label="Görünüm">
+          {([['liste', 'Liste'], ['cizelge', 'Çizelge']] as const).map(([k, et]) => (
+            <button key={k} type="button" role="tab" aria-selected={gorunum === k} className={gorunum === k ? 'sec' : ''} onClick={() => setGorunum(k)}>{et}</button>
+          ))}
+        </div>
+      </div>
       <div className="dv-ust">Notlar öğretmenin girdiği anda burada görünür. Puanlı ödevlerin ortalaması 100 üzerinden hesaplanır; yarım yapılan ödev yarım sayılır.</div>
-      {o.dersler.map(d => <DersKarti key={d.ders} d={d} />)}
+      {o.dersler.map(d => gorunum === 'cizelge' ? <DersCizelgesi key={d.ders} d={d} /> : <DersKarti key={d.ders} d={d} />)}
     </>
   );
 }
