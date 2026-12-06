@@ -1,4 +1,5 @@
 import './ogrenci.css';
+import { redirect } from 'next/navigation';
 import { OgrenciEkrani, OgrenciGiris, OgrenciKvkk, OgrenciSifre } from '@/components/ogrenci/SorgulamaEkrani';
 import { genelDuyurular, ogrenciAra } from '@/lib/ogrenci';
 import { oturum } from '@/lib/oturum';
@@ -12,6 +13,9 @@ export default async function OgrenciSayfasi() {
   let duyurular: Duyuru[] = [];
   try { duyurular = await genelDuyurular(); } catch (e) { console.error(e); }
   const o = await oturum().catch(() => null);
+  // Telefon uygulaması ana sayfadan açılır: öğretim elemanı ve yönetici kendi ekranına geçer
+  if (o?.tur === 'hoca') redirect('/hoca');
+  if (o?.tur === 'admin') redirect('/yonetim');
   if (!o || o.tur !== 'ogrenci') return <OgrenciGiris duyurular={duyurular} />;
   // KVKK metni onaylanmadan öğrenci hiçbir bilgisini göremez (sunucu işlemleri de oturumGerekli'de engellenir)
   if (!o.kvkkOnayli) return <OgrenciKvkk />;

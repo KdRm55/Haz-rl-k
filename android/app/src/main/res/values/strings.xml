@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hazırlık</string>
+    <!-- Türkçe karakterli alan adının ASCII (punycode) yazımı: sinopilahiyathazırlık.com.tr -->
+    <string name="launch_url" translatable="false">https://xn--sinopilahiyathazrlk-v5cc.com.tr/</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://xn--sinopilahiyathazrlk-v5cc.com.tr\"}}]</string>
+    <string name="kisayol_hoca">Öğretim elemanı</string>
+    <string name="kisayol_yonetim">Yönetim</string>
+</resources>

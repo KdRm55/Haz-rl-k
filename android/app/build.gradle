@@ -1,0 +1,45 @@
+// Sitenin Android kabuğu (Trusted Web Activity): site Chrome içinde tam ekran açılır, uygulamanın kendi kodu yoktur.
+// Site güncellendikçe uygulama da güncel olur; APK yalnızca adres, ad ya da simge değişince yeniden derlenir.
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'tr.com.sinopilahiyathazirlik.uygulama'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'tr.com.sinopilahiyathazirlik.uygulama'
+        minSdk 21
+        targetSdk 35
+        versionCode Integer.parseInt(System.getenv('SURUM_KODU') ?: '1')
+        versionName '1.0.' + (System.getenv('SURUM_KODU') ?: '1')
+    }
+
+    signingConfigs {
+        release {
+            // GitHub Actions imza anahtarını gizli değişkenlerden (Secrets) buraya yazar
+            storeFile file('imza.p12')
+            storeType 'pkcs12'
+            storePassword System.getenv('ANDROID_IMZA_SIFRESI')
+            keyAlias 'hazirlik'
+            keyPassword System.getenv('ANDROID_IMZA_SIFRESI')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

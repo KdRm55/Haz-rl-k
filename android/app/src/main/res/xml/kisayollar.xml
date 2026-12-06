@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simgeye basılı tutunca açılan kısayollar -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="hoca" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/kisayol_hoca">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="tr.com.sinopilahiyathazirlik.uygulama"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://xn--sinopilahiyathazrlk-v5cc.com.tr/hoca" />
+    </shortcut>
+    <shortcut android:shortcutId="yonetim" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/kisayol_yonetim">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="tr.com.sinopilahiyathazirlik.uygulama"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://xn--sinopilahiyathazrlk-v5cc.com.tr/yonetim" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,52 @@
+# Android uygulamasını (APK) derler ve imzalar; APK, çalışmanın "Artifacts" bölümünden indirilir (sitede yayınlanmaz).
+# Yalnızca elle çalışır: Actions > "Android APK" > "Run workflow".
+# Gerekli GitHub Secrets: ANDROID_IMZA_DOSYASI (imza.p12, base64) ve ANDROID_IMZA_SIFRESI.
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: İmza anahtarını kontrol et
+        env:
+          IMZA: ${{ secrets.ANDROID_IMZA_DOSYASI }}
+          SIFRE: ${{ secrets.ANDROID_IMZA_SIFRESI }}
+        run: |
+          if [ -z "$IMZA" ] || [ -z "$SIFRE" ]; then
+            echo "::error::GitHub Secrets'ta ANDROID_IMZA_DOSYASI ve ANDROID_IMZA_SIFRESI tanımlı değil. Settings > Secrets and variables > Actions bölümünden ekleyin."
+            exit 1
+          fi
+          echo "$IMZA" | base64 -d > android/app/imza.p12
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: APK derle
+        env:
+          ANDROID_IMZA_SIFRESI: ${{ secrets.ANDROID_IMZA_SIFRESI }}
+          SURUM_KODU: ${{ github.run_number }}
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: APK'yı sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hazirlik-APK
+          path: android/app/build/outputs/apk/release/app-release.apk

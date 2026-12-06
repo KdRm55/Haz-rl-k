@@ -1,0 +1,5 @@
+.gradle/
+build/
+app/build/
+app/imza.p12
+local.properties

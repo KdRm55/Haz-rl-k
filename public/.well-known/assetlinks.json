@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "tr.com.sinopilahiyathazirlik.uygulama",
+      "sha256_cert_fingerprints": ["04:44:41:3D:CD:55:49:85:AB:38:B7:47:66:02:B8:57:77:E8:BA:BC:FD:4F:D9:B5:E9:96:16:5D:53:F6:EF:8C"]
+    }
+  }
+]

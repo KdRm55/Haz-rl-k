@@ -27,6 +27,9 @@ export function OgrenciGiris({ duyurular }: { duyurular: Duyuru[] }) {
         <h1>Öğrenci girişi</h1>
         <p className="subtitle">Sınıfını, ders programını, sınavlarını ve devamsızlığını görmek için hesabınla gir. İlk kez kullanıyorsan önce hesap oluştur.</p>
         <GirisVeKayit giris={<GirisFormu sayfa="ogrenci" />} kayit={<OgrenciKayitFormu />} unuttum={<OgrenciSifreSifirlaFormu />} />
+        <nav className="giris-alt" aria-label="Diğer girişler">
+          <a href="/hoca">Öğretim elemanı girişi</a><a href="/yonetim">Yönetim girişi</a>
+        </nav>
       </main>
     </div>
   );

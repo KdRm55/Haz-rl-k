@@ -7,3 +7,8 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 aktarim/
+
+# Android imza anahtarı (GitHub Secrets'a girilir, depoya girmez)
+.android-imza/
+# Telefona kurulacak dosyalar (APK, iOS profili): yalnızca elden dağıtılır, depoya ve siteye girmez
+Telefon-Uygulamasi/
