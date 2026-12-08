@@ -13,6 +13,7 @@ import * as hs from '@/lib/hesaplar';
 import * as oy from '@/lib/optik-yonetim';
 import * as od from '@/lib/odev';
 import * as yk from '@/lib/yoklama';
+import * as oyk from '@/lib/online-yoklama';
 import { yedekOzeti } from '@/lib/yedek';
 
 /* Öğrenci listesi yükleme */
@@ -123,6 +124,8 @@ export async function yoklamaRaporuIslemi(sinif: string) { return sar(() => yk.y
 export async function yoklamaEksiklerIslemi() { return sar(() => yk.yoklamaEksikler()); }
 export async function taramaArsiviIslemi() { return sar(() => yk.taramaArsivi()); }
 export async function taramaArsiviSilIslemi() { return sar(() => yk.taramaArsiviSil()); }
+export async function onlineKayitSayisiIslemi() { return sar(() => oyk.onlineKayitSayisi()); }
+export async function onlineYazilariSilIslemi() { return sar(() => oyk.onlineYazilariSil()); }
 
 /* Yedek */
 export async function yedekOzetiIslemi() { return sar(() => yedekOzeti()); }

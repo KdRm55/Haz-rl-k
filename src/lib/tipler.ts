@@ -14,7 +14,7 @@ export type SinavBilgisi = {
   aciklama?: string;
 };
 
-export type Gorunum = { sinif: boolean; derslik: boolean; program: boolean; sinavlar: boolean; duyurular: boolean; devamsizlik: boolean; odevler: boolean };
+export type Gorunum = { sinif: boolean; derslik: boolean; program: boolean; sinavlar: boolean; duyurular: boolean; devamsizlik: boolean; odevler: boolean; online: boolean };
 
 export type OgrenciAyarlari = { dogrulama: boolean; kaynak: 'proliz' | 'sayfa'; etiket: string; hane: number };
 

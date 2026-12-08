@@ -69,7 +69,7 @@ describe('sınav yeri listesi', () => {
 
 describe('öğrenci ekranı sınav listesi', () => {
   const temel = { bulundu: true as const, numara: '1', adSoyad: 'A', maskeli: false, duyurular: [],
-    gorunum: { sinif: true, derslik: true, program: true, sinavlar: true, duyurular: true, devamsizlik: true, odevler: true } };
+    gorunum: { sinif: true, derslik: true, program: true, sinavlar: true, duyurular: true, devamsizlik: true, odevler: true, online: true } };
   const yer = (ad: string, tarih: string, donemKod = '', gecti = false) => ({ ad, tarih, saat: '', yer: '', aciklama: '', salon: 'A1', sira: '3', donemKod, gecti });
   it('dönem sınavı bağlı yerle birleşir; muafiyet sonucu "muafiyet" listesine eklenir; tamamlananlar sona', () => {
     const r: SorguSonucu = { ...temel, tur: 'sinif', sinif: 'Hazırlık A', derslik: 'Z-05', program: [],

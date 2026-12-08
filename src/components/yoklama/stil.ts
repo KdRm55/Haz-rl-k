@@ -164,4 +164,31 @@ table.yk-tablo{width:100%; border-collapse:collapse; font-size:14px;}
   .yk-oturum .yo-ders{flex-basis:100%; order:3;}
   .yk-oturum .yo-saat{min-width:0; margin-right:auto;}
 }
+.oy-bugun{margin:16px 0 0; padding:12px 14px; border:1px solid #C9CCEA; background:#F4F5FC; border-radius:10px; font-size:13.5px; color:#1C1D3A;}
+.oy-bugun span{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+.oy-bugun .btn{width:auto; font-size:13px;}
+.oy .oy-bilgi{padding:0 18px; margin:12px 0 0; color:var(--muted); font-size:13.5px; line-height:1.5; max-width:75ch;}
+.oy-dugmeler{display:flex; flex-wrap:wrap; gap:10px; padding:14px 18px 0;}
+.oy-dugmeler .btn{width:auto;}
+.oy-dugmeler small{font-weight:400; opacity:.85;}
+.oy-kod-kap{margin:16px 18px 0; padding:22px 16px; border-radius:14px; background:#14154A; color:#fff; text-align:center; color-scheme:dark;}
+.oy-kod-kap:fullscreen{display:flex; flex-direction:column; justify-content:center; margin:0; border-radius:0;}
+.oy-kod-ust{font-size:clamp(15px,2.4vw,26px); opacity:.9;}
+.oy-kod{font:700 clamp(84px,20vw,300px)/1 ui-monospace,Consolas,monospace; letter-spacing:.08em; margin:10px 0; color:#FFE45C;}
+.oy-kod-alt{font-size:clamp(14px,2vw,24px); opacity:.95;}
+.oy-kod-dug{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:16px;}
+.oy-kod-dug .btn{width:auto;}
+.oy-kod-kap:fullscreen .oy-kod-dug{position:fixed; bottom:16px; left:0; right:0;}
+.oy-gozden{margin-top:12px;}
+.oy-uyari{margin:10px 18px 0; padding:9px 12px; border-radius:9px; background:#FDF3E6; color:#8A5210; font-size:13.5px;}
+.oy-tablo td{vertical-align:top;}
+.oy-suphe{display:block; width:fit-content; margin-top:4px; padding:2px 8px; border-radius:99px; background:#FEF3F2; color:#B42318; font-size:11.5px; font-weight:600;}
+.oy-yazilar{display:flex; flex-wrap:wrap; gap:6px;}
+.oy-yazi{display:inline-block; background:#fff; color:#1C1D3A; border:1px solid #D9DBE8; border-radius:6px;}
+.oy-yazi.bos{height:42px; line-height:40px; text-align:center; color:#9A9CB5;}
+.oy-bag{display:block; margin-top:4px; padding:0; border:0; background:none; color:var(--navy); font-size:12.5px; text-decoration:underline; cursor:pointer;}
+.oy-gecmis{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; font-size:12px; color:var(--muted);}
+.oy-gecmis figure{margin:0;}
+.oy-gecmis figcaption{margin-top:2px;}
+@media (max-width:640px){ .oy-kod-kap{margin:14px 10px 0;} .oy-dugmeler{padding:12px 10px 0;} }
 `;

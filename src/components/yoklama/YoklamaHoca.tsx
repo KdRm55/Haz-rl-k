@@ -11,6 +11,7 @@ import { OgrenciYoklamasi } from './OgrenciYoklamasi';
 import { YoklamaDokumu } from './YoklamaDokumu';
 import { Tarama } from './Tarama';
 import { HaftalikToplu } from './HaftalikToplu';
+import { OnlineYoklama } from './OnlineYoklama';
 
 const HOCA_ANAHTAR = 'hz_yok_hoca_v1';
 const SIRA_ANAHTAR = 'hz_yok_sira_v1';
@@ -26,6 +27,8 @@ function pazartesiISO() {
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
 
+const bugunIstanbul = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+
 type Oturum = YoklamaHaftasi['oturumlar'][number];
 
 function Cip({ o, bugun }: { o: Oturum; bugun: string }) {
@@ -37,9 +40,9 @@ function Cip({ o, bugun }: { o: Oturum; bugun: string }) {
 
 type Satir = { no: string; y1: boolean; y2: boolean; iz: boolean };   // y = yok (işaret kaldırıldı)
 
-function Editor({ d, admin, hoca, kapat, kaydedildi, kirli, setKirli }: {
+function Editor({ d, admin, hoca, kapat, kaydedildi, kirli, setKirli, bugun, onlineAc }: {
   d: YoklamaEditoru; admin: boolean; hoca: string; kapat: () => void; kaydedildi: (yeni: YoklamaEditoru | null, mesaj: string) => void;
-  kirli: boolean; setKirli: (v: boolean) => void;
+  kirli: boolean; setKirli: (v: boolean) => void; bugun: string; onlineAc: (o: OturumGirdisi) => void;
 }) {
   const [satirlar, setSatirlar] = useState<Satir[]>(() => d.ogrenciler.map(s => ({ no: s.no, y1: s.yok1, y2: s.yok2, iz: s.izinli })));
   const [durum, setDurum] = useState(d.durum);
@@ -137,6 +140,7 @@ function Editor({ d, admin, hoca, kapat, kaydedildi, kirli, setKirli }: {
         <span className="yk-sayac">{sayac}</span>
         <span className="yk-dug">
           {admin && d.kayitli && <button type="button" className="btn btn-tehlike" onClick={sil}>Yoklamayı sil</button>}
+          {o.iso === bugun && <button type="button" className="btn btn-secondary" onClick={() => onlineAc({ iso: o.iso, sinif: o.sinif, saat: o.saat, ders: o.ders, hoca: o.hoca || hoca, tur: o.tur })}>Online yoklama</button>}
           <button type="button" className="btn btn-secondary" onClick={() => { if (kirli && !confirm('Kaydedilmemiş değişiklikler silinecek. Kapatılsın mı?')) return; kapat(); }}>Kapat</button>
           <button type="button" className="btn btn-primary" disabled={d.gelecek || bekliyor} onClick={kaydet}>{bekliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>
         </span>
@@ -156,6 +160,7 @@ export function YoklamaHoca({ b, yetkiHatasi }: { b: HocaBaslangic; yetkiHatasi:
   const [kirli, setKirli] = useState(false);
   const [toplu, setToplu] = useState<{ anahtar: number; liste: OturumGirdisi[] } | null>(null);   // aynı dersin haftalık oturumları tek tabloda
   const [telafi, setTelafi] = useState({ sinif: '', ders: '', iso: '', saat: '' });
+  const [online, setOnline] = useState<{ anahtar: number; o: OturumGirdisi } | null>(null);
   const edRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { try { const h = localStorage.getItem(HOCA_ANAHTAR) || ''; if (b.hocalar.includes(h)) setHoca(h); } catch { /* yok say */ } }, [b.hocalar]);
@@ -177,9 +182,16 @@ export function YoklamaHoca({ b, yetkiHatasi }: { b: HocaBaslangic; yetkiHatasi:
   const ilk = useRef(true);
   useEffect(() => { if (ilk.current && hoca) { ilk.current = false; getir(true); } }, [hoca, getir]);
 
+  function onlineAc(o: OturumGirdisi) {
+    if (kirli && !confirm('Kaydedilmemiş değişiklikler var. Kaydetmeden kapatmak istiyor musunuz?')) return;
+    setEd(null); setToplu(null); setEdMesaj(''); setKirli(false);
+    setOnline({ anahtar: Date.now(), o });
+    setTimeout(() => edRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+
   async function ac(o: OturumGirdisi) {
     if (kirli && !confirm('Kaydedilmemiş değişiklikler var. Bu yoklamayı kaydetmeden kapatmak istiyor musunuz?')) return;
-    setToplu(null);
+    setToplu(null); setOnline(null);
     setEd('Öğrenci listesi okunuyor…'); setEdMesaj('');
     const r = await yoklamaGetirIslemi(o);
     if (yetkiHatasi(r)) return;
@@ -190,7 +202,7 @@ export function YoklamaHoca({ b, yetkiHatasi }: { b: HocaBaslangic; yetkiHatasi:
 
   function topluAc(liste: OturumGirdisi[]) {
     if (kirli && !confirm('Kaydedilmemiş değişiklikler var. Kaydetmeden kapatmak istiyor musunuz?')) return;
-    setEd(null); setEdMesaj(''); setKirli(false);
+    setEd(null); setEdMesaj(''); setKirli(false); setOnline(null);
     setToplu({ anahtar: Date.now(), liste });
     setTimeout(() => edRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }
@@ -215,6 +227,7 @@ export function YoklamaHoca({ b, yetkiHatasi }: { b: HocaBaslangic; yetkiHatasi:
   };
   const secili = ed && typeof ed === 'object' ? ed.d.anahtar : '';
   const girilmedi = h ? h.oturumlar.filter(o => !o.kayitli && o.iso <= h.bugun).length : 0;
+  const bugunkuler = h ? h.oturumlar.filter(o => o.iso === h.bugun) : [];
 
   return (
     <>
@@ -235,6 +248,16 @@ export function YoklamaHoca({ b, yetkiHatasi }: { b: HocaBaslangic; yetkiHatasi:
         {h && !h.oturumlar.length && <div className="empty-note" style={{ marginTop: 18 }}>{h.weekStart} haftasında programda bu öğretim elemanına ait ders yok.</div>}
         {h && h.oturumlar.length > 0 && (
           <>
+            {bugunkuler.length > 0 && (
+              <div className="oy-bugun">
+                <strong>Online ders mi yapıyorsunuz?</strong> Bugünkü dersler için online yoklama:
+                <span>{bugunkuler.map(o => (
+                  <button key={o.anahtar} type="button" className="btn btn-secondary"
+                    onClick={() => onlineAc({ iso: o.iso, sinif: o.sinif, saat: o.saat, ders: o.ders, hoca: o.hoca, tur: o.tur })}>
+                    {o.saat} · {o.sinif} · {o.ders}</button>
+                ))}</span>
+              </div>
+            )}
             <div className="yk-ozet">{h.teacher} · {h.weekStart} haftası · {h.oturumlar.length} ders{girilmedi > 0 && <> · <strong style={{ color: '#8A5210' }}>{girilmedi} dersin yoklaması girilmedi</strong></>}</div>
             {gunler.map(l => (
               <div key={l[0].iso} className="yk-gun">
@@ -278,14 +301,17 @@ export function YoklamaHoca({ b, yetkiHatasi }: { b: HocaBaslangic; yetkiHatasi:
       <YoklamaDokumu hoca={hoca} yetkiHatasi={yetkiHatasi} />
 
 <div ref={edRef}>
+        {online && <OnlineYoklama key={online.anahtar} oturum={online.o} yetkiHatasi={yetkiHatasi} kapat={() => setOnline(null)}
+          kaydedildi={m => { setEdMesaj(m); getir(true); }} />}
+        {edMesaj && online && <div className="yk-mesaj" style={{ padding: 0, marginTop: 12 }}><div className="ok">{edMesaj}</div></div>}
         {toplu && <HaftalikToplu key={toplu.anahtar} oturumlar={toplu.liste} hoca={hoca} admin={admin} yetkiHatasi={yetkiHatasi} setKirli={setKirli}
           kapat={() => setToplu(null)} bitti={() => getir(true)} />}
-        {edMesaj && !ed && <div className="yk-mesaj" style={{ padding: 0 }}><div className="ok">{edMesaj}</div></div>}
+        {edMesaj && !ed && !online && <div className="yk-mesaj" style={{ padding: 0 }}><div className="ok">{edMesaj}</div></div>}
         {typeof ed === 'string' && <div className={ed.endsWith('…') ? 'yk-ozet' : 'empty-note'} style={{ marginTop: 18 }}>{ed}</div>}
         {ed && typeof ed === 'object' && (
           <>
             {edMesaj && <div className="yk-mesaj" style={{ padding: 0, marginTop: 18 }}><div className="ok">{edMesaj}</div></div>}
-            <Editor key={ed.surum} d={ed.d} admin={admin} hoca={hoca} kirli={kirli} setKirli={setKirli}
+            <Editor key={ed.surum} d={ed.d} admin={admin} hoca={hoca} kirli={kirli} setKirli={setKirli} bugun={h?.bugun ?? bugunIstanbul()} onlineAc={onlineAc}
               kapat={() => { setEd(null); setKirli(false); setEdMesaj(''); }}
               kaydedildi={(yeni, m) => { setKirli(false); setEdMesaj(m); setEd(yeni ? { d: yeni, surum: Date.now() } : null); getir(true); }} />
           </>

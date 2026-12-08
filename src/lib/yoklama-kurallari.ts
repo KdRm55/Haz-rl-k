@@ -12,7 +12,7 @@ export const YOK_DURUM = { YAPILDI: 'Yapıldı', YAPILMADI: 'Yapılmadı' } as c
 export const YOK_TUR = { PROGRAM: 'Program', TELAFI: 'Telafi' } as const;
 export type YokDurum = (typeof YOK_DURUM)[keyof typeof YOK_DURUM];
 export type YokTur = (typeof YOK_TUR)[keyof typeof YOK_TUR];
-export type YokKaynak = 'Manuel' | 'Tarama' | 'Karma';
+export type YokKaynak = 'Manuel' | 'Tarama' | 'Karma' | 'Online';
 export const GUN_ADLARI = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 export const QR_ON_EK = 'HZY1:';
 export const EVRAK_ALFABE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // karışan harfler (I, O, 0, 1) yok
@@ -127,7 +127,7 @@ export function gelmeyenSayisi(k: Pick<YoklamaKaydi, 'yok1' | 'yok2' | 'izinli'>
 }
 
 export type YoklamaGirdisi = {
-  liste: string[]; yok1: string[]; yok2: string[]; izinli: string[]; durum: YokDurum; kaynak: 'Manuel' | 'Tarama'; aciklama: string; birlestir: boolean;
+  liste: string[]; yok1: string[]; yok2: string[]; izinli: string[]; durum: YokDurum; kaynak: 'Manuel' | 'Tarama' | 'Online'; aciklama: string; birlestir: boolean;
 };
 
 /**

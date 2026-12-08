@@ -3,7 +3,7 @@
  * Metinde esaslı bir değişiklik yapılınca KVKK_SURUM değiştirilir: öğrenciler bir sonraki girişte yeniden onay verir.
  * Koruma ile ilgili cümleler sistemin gerçek davranışını anlatır (tc-ozeti.ts, kod.ts, db/index.ts); değiştirirken uyumlu tutun.
  */
-export const KVKK_SURUM = '2026-10-30';
+export const KVKK_SURUM = '2026-12-08';
 
 export type KvkkBolum = { baslik: string; paragraflar?: string[]; maddeler?: string[] };
 
@@ -25,6 +25,7 @@ export const KVKK_BOLUMLER: KvkkBolum[] = [
       'Kimlik ve iletişim bilgilerin: öğrenci numaran, adın, soyadın, cinsiyetin, bölümün; varsa e-posta adresin ve telefon numaran.',
       'TC kimlik numaran: Tamamı hiçbir zaman kaydedilmez. Hesabını doğrulamak için yalnızca son 6 hanenin şifrelenmiş özeti, sınav listelerinde kimlik kontrolü için de son 4 hane tutulur.',
       'Eğitim bilgilerin: sınıfın, ders programın, muafiyet ve dönem sınavı puanların, sınav yerin, devamsızlığın ve imzaladığın yoklama listelerinin taranmış görüntüleri.',
+      'Online derslerin yoklaması: yoklamaya katılırken ekrana kendi el yazınla yazdığın öğrenci numaran ve cihazına özgü, seni tanımlamayan bir kimlik (aynı cihazdan başka öğrenci adına katılımı fark etmek için). Bunları yalnızca dersin öğretim elemanı ve yöneticiler görür; dönem sonunda silinir.',
       'Hesap ve güvenlik bilgilerin: şifrenin geri çevrilemez özeti, giriş zamanların ve sistemde yapılan işlemlerin kaydı; hatalı giriş denemelerinde, kötüye kullanımı önlemek için kısa bir süre IP adresin.'
     ]
   },

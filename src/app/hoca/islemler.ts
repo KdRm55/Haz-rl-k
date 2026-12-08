@@ -3,6 +3,7 @@
 import * as hoca from '@/lib/hoca';
 import { sar } from '@/lib/islem-sonucu';
 import type { TelafiGirdisi } from '@/lib/sirku-kurallari';
+import * as oy from '@/lib/online-yoklama';
 import * as yk from '@/lib/yoklama';
 
 export async function baslangicIslemi() { return sar(() => hoca.hocaBaslangic()); }
@@ -24,3 +25,12 @@ export async function evrakKaydetIslemi(sayfalar: yk.EvrakSayfasi[]) { return sa
 export async function taramaHazirlaIslemi(numaralar: string[]) { return sar(() => yk.taramaHazirla(numaralar)); }
 export async function taramaKaydetIslemi(kayitlar: (yk.KayitGirdisi & { evraklar?: string[] })[]) { return sar(() => yk.taramaKaydet(kayitlar)); }
 export async function taramaGorselIslemi(no: string, dataUrl: string) { return sar(() => yk.taramaGorselKaydet(String(no), String(dataUrl))); }
+
+/* Online yoklama */
+export async function onlineAcIslemi(o: yk.OturumGirdisi) { return sar(() => oy.onlineAc(o)); }
+export async function pencereBaslatIslemi(id: number, saat: number, dakika?: number) { return sar(() => oy.pencereBaslat(Number(id), Number(saat), dakika)); }
+export async function pencereDegistirIslemi(id: number, ekDakika: number) { return sar(() => oy.pencereDegistir(Number(id), Number(ekDakika))); }
+export async function onlineDurumIslemi(id: number) { return sar(() => oy.onlineDurum(Number(id))); }
+export async function onlineGozdenIslemi(id: number) { return sar(() => oy.onlineGozden(Number(id))); }
+export async function onlineKaydetIslemi(id: number, p: { yok1: string[]; yok2: string[]; oncekiSurum: number }) { return sar(() => oy.onlineKaydet(Number(id), p)); }
+export async function onlineYaziGecmisiIslemi(no: string) { return sar(() => oy.onlineYaziGecmisi(String(no))); }

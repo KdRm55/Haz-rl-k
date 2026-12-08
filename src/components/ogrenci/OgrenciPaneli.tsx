@@ -11,6 +11,7 @@ import type { DevamsizlikOzeti, Duyuru, ProgramSatiri } from '@/lib/tipler';
 import { Devamsizlik } from './Devamsizlik';
 import { DuyuruListesi } from './DuyuruListesi';
 import { Odevlerim, OdevOzeti } from './Odevlerim';
+import { OnlineYoklamaKarti } from './OnlineYoklamaKarti';
 import { bitisDakika, dakika, GUN_ADI, GUN_SIRA, trAnahtar } from './program';
 import { ProgramKarti } from './ProgramKarti';
 import { type Bulunan, type SinavOgesi, sinavListesi } from './sinav-listesi';
@@ -167,6 +168,8 @@ export function OgrenciPaneli({ r, duyurular }: { r: Bulunan; duyurular: Duyuru[
             </div>
           </div>
         </header>
+
+        {sinifta && g.online && <OnlineYoklamaKarti />}
 
         {acik === 'bugun' && (
           <div className="op-izgara">

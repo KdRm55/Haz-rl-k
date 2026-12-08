@@ -3,7 +3,7 @@
 /** Yönetim paneli · "Yoklama" sekmesi (Apps Script YoklamaPanel.html karşılığı). */
 import { useCallback, useState } from 'react';
 import {
-  taramaArsiviIslemi, taramaArsiviSilIslemi, yoklamaAyarKaydetIslemi, yoklamaAyarlariIslemi, yoklamaEksiklerIslemi, yoklamaRaporuIslemi
+  taramaArsiviIslemi, taramaArsiviSilIslemi, onlineKayitSayisiIslemi, onlineYazilariSilIslemi, yoklamaAyarKaydetIslemi, yoklamaAyarlariIslemi, yoklamaEksiklerIslemi, yoklamaRaporuIslemi
 } from '@/app/yonetim/islemler';
 import { Tarama } from '@/components/yoklama/Tarama';
 import { blobIndir } from '@/lib/yazdirma/ortak';
@@ -172,6 +172,36 @@ function Arsiv() {
   );
 }
 
+function OnlineArsiv() {
+  const cagir = useCagir();
+  const [n, setN] = useState<number | string | null>(null);
+  const [m, setM] = useState<MesajDurumu>(null);
+  async function getir() { setN('Okunuyor…'); const r = await cagir(onlineKayitSayisiIslemi()); setN(r.ok ? r.veri : r.hata); }
+  async function sil() {
+    if (!confirm('Bütün online yoklama katılımları ve el yazıları kalıcı olarak silinecek. Kaydedilmiş yoklama sonuçları silinmez. Devam edilsin mi?')) return;
+    const r = await cagir(onlineYazilariSilIslemi());
+    if (!r.ok) { setM({ metin: r.hata, hata: true }); return; }
+    setM({ metin: r.veri.silinen + ' katılım kaydı silindi.' }); getir();
+  }
+  return (
+    <div className="adim">
+      <div className="bolum-baslik">Online yoklama el yazıları</div>
+      <p className="aciklama">Online derslerde öğrencilerin el yazısıyla yazdığı numaralar itiraz durumunda kanıt olarak saklanır. Kişisel veri içerdiği için dönem sonunda silmeniz önerilir. Hocanın kaydetmediği online yoklamalar da silinir.</p>
+      {n === null && <button type="button" className="btn btn-secondary" onClick={getir}>Kayıt sayısını göster</button>}
+      {typeof n === 'string' && <div className={n.endsWith('…') ? 'durum' : 'hata-kutu'}>{n}</div>}
+      {typeof n === 'number' && (!n ? <p className="yp-not">Saklanan online yoklama el yazısı yok.</p> : (
+        <>
+          <div className="yp-ozet"><span className="yp-cip">{n} katılım kaydı</span></div>
+          <div className="actions" style={{ justifyContent: 'flex-start', marginTop: 12 }}>
+            <button type="button" className="btn btn-secondary" style={{ color: '#b42318' }} onClick={sil}>Bütün online yoklama el yazılarını sil</button>
+          </div>
+        </>
+      ))}
+      <Mesaj m={m} />
+    </div>
+  );
+}
+
 function Eksikler() {
   const cagir = useCagir();
   const [e, setE] = useState<YoklamaEksikleri | string | null>(null);
@@ -206,6 +236,7 @@ export function YoklamaSekmesi() {
       <Rapor siniflar={a.siniflar} />
       <div className="adim"><Tarama /></div>
       <Arsiv />
+      <OnlineArsiv />
       <Eksikler />
     </section>
   );

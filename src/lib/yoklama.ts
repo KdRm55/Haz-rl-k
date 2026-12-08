@@ -131,7 +131,7 @@ export type KayitGirdisi = OturumGirdisi & {
 };
 
 /** Kaydın çekirdeği (manuel giriş ve tarama ortak). */
-async function kaydetIc(ot: Oturum, p: KayitGirdisi, kaynak: 'Manuel' | 'Tarama', birlestir: boolean, siniflar: SinifOgrencili[], prg: Awaited<ReturnType<typeof program>>) {
+async function kaydetIc(ot: Oturum, p: KayitGirdisi, kaynak: 'Manuel' | 'Tarama' | 'Online', birlestir: boolean, siniflar: SinifOgrencili[], prg: Awaited<ReturnType<typeof program>>) {
   if (!isoGecerli(p.iso)) throw new KullaniciHatasi('Tarih geçersiz.');
   if (p.iso > bugunIso()) throw new KullaniciHatasi('İleri tarihli bir derse yoklama girilemez.');
   const s = siniflar.find(x => x.ad === p.sinif);
@@ -167,7 +167,7 @@ async function kaydetIc(ot: Oturum, p: KayitGirdisi, kaynak: 'Manuel' | 'Tarama'
   });
   // İşlem kaydı veritabanı işleminin dışında yazılır (tek bağlantılı havuzda kilitlenmesin)
   await islemKaydet('Yoklama', `${sonuc.guncelleme ? 'Güncellendi' : 'Girildi'}: ${s.ad} · ${ders} · ${isoTr(p.iso)} ${saat} · ` +
-    (durum === YOK_DURUM.YAPILMADI ? 'ders yapılmadı' : sonuc.gelmeyen + ' öğrenci gelmedi') + (kaynak === 'Tarama' ? ' (tarama)' : ''));
+    (durum === YOK_DURUM.YAPILMADI ? 'ders yapılmadı' : sonuc.gelmeyen + ' öğrenci gelmedi') + (kaynak === 'Tarama' ? ' (tarama)' : kaynak === 'Online' ? ' (online)' : ''));
   return sonuc;
 }
 
@@ -176,6 +176,37 @@ export async function yoklamaKaydet(p: KayitGirdisi) {
   const ot = await oturumGerekli(HOCA_ROLLERI);
   const [siniflar, prg] = await Promise.all([aktifSiniflar(), program()]);
   return kaydetIc(ot, p ?? {} as KayitGirdisi, 'Manuel', false, siniflar, prg);
+}
+
+/** Online yoklama için oturum denetimi: sınıf, ders yetkisi ve (programdaki derste) programda olma. */
+export async function oturumDenetle(ot: Oturum, p: OturumGirdisi) {
+  if (!isoGecerli(p?.iso)) throw new KullaniciHatasi('Tarih geçersiz.');
+  const [siniflar, prg] = await Promise.all([aktifSiniflar(), program()]);
+  const s = siniflar.find(x => x.ad === p.sinif);
+  if (!s) throw new KullaniciHatasi('Sınıf bulunamadı.');
+  const ders = String(p.ders || '').trim(), saat = String(p.saat || '').trim(), hoca = String(p.hoca || '').trim();
+  if (!ders) throw new KullaniciHatasi('Ders seçilmedi.');
+  if (!hoca) throw new KullaniciHatasi('Öğretim elemanı seçilmedi.');
+  hocaKapsami(ot, hoca);
+  dersYetkisi(ot, prg, s, ders);
+  const tur: YokTur = p.tur === YOK_TUR.TELAFI ? YOK_TUR.TELAFI : YOK_TUR.PROGRAM;
+  if (tur === YOK_TUR.PROGRAM && !programdaVar(p.iso, s, saat, ders, kendiProgrami(ot, prg))) {
+    throw new KullaniciHatasi('Bu ders programda yok. Program dışı bir ders için "Telafi dersi" seçeneğini kullanın.');
+  }
+  return { sinif: s, ders, saat, hoca, tur, anahtar: oturumAnahtari(p.iso, s.ad, saat, ders) };
+}
+
+/** Online yoklamanın sonucunu kaydeder (hoca gözden geçirdikten sonra; mevcut kayıtla birleşir). */
+export async function onlineYoklamaYaz(ot: Oturum, p: KayitGirdisi) {
+  const [siniflar, prg] = await Promise.all([aktifSiniflar(), program()]);
+  return kaydetIc(ot, p, 'Online', true, siniflar, prg);
+}
+
+/** Bir oturumun kayıtlı yoklaması (yok listeleri, izinliler, sürüm); yoksa null. */
+export async function yoklamaKaydiOku(anahtar: string) {
+  const [r] = await vt().select({ yok1: schema.yoklamalar.yok1, yok2: schema.yoklamalar.yok2, izinli: schema.yoklamalar.izinli, surum: schema.yoklamalar.surum })
+    .from(schema.yoklamalar).where(eq(schema.yoklamalar.anahtar, anahtar));
+  return r ?? null;
 }
 
 /** Yanlış girilmiş bir oturumu siler (yalnızca yönetim). */

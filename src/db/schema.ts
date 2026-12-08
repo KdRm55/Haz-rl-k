@@ -336,6 +336,42 @@ export const taramaGorselleri = pgTable('tarama_gorselleri', {
   veri: text('veri').notNull()   // base64
 }, t => [index('tarama_gorselleri_evrak_idx').on(t.evrakNo)]).enableRLS();
 
+/** Online dersin yoklaması: hoca ders saati başına kısa bir pencere açar, öğrenci kod + el yazısıyla katılır. */
+export const onlineYoklamalar = pgTable('online_yoklamalar', {
+  id: serial('id').primaryKey(),
+  anahtar: text('anahtar').notNull().unique(),   // oturumAnahtari(); yoklamalar.anahtar ile aynı
+  tarih: text('tarih').notNull(),
+  saat: text('saat').notNull().default(''),
+  ders: text('ders').notNull(),
+  sinif: text('sinif').notNull(),
+  hoca: text('hoca').notNull().default(''),
+  tur: text('tur').notNull().default('Program'),
+  gizli: text('gizli').notNull(),   // kod üretimi için; öğrenciye hiç gönderilmez
+  pencereler: jsonb('pencereler').$type<{ saat: 1 | 2; bas: number; bit: number }[]>().notNull().default([]),
+  kapandi: boolean('kapandi').notNull().default(false),
+  olusturan: text('olusturan').notNull().default(''),
+  zaman: timestamp('zaman', { withTimezone: true }).notNull().defaultNow()
+}, t => [index('online_yoklamalar_tarih_idx').on(t.tarih)]).enableRLS();
+
+/** Öğrencinin bir ders saatindeki online katılımı (el yazısı çizgileri kişisel veri — dönem sonunda silinmeli). */
+export const onlineKatilimlar = pgTable('online_katilimlar', {
+  yoklamaId: integer('yoklama_id').notNull().references(() => onlineYoklamalar.id, { onDelete: 'cascade' }),
+  saat: integer('saat').notNull(),   // 1 | 2
+  no: text('no').notNull(),
+  zaman: timestamp('zaman', { withTimezone: true }).notNull().defaultNow(),
+  yazi: jsonb('yazi').$type<[number, number][][]>().notNull(),
+  cihaz: text('cihaz').notNull().default(''),   // cihaz çerezinin özeti
+  gec: boolean('gec').notNull().default(false)
+}, t => [primaryKey({ columns: [t.yoklamaId, t.saat, t.no] }), index('online_katilimlar_no_idx').on(t.no)]).enableRLS();
+
+/** Pencere başına hatalı kod denemesi sayacı. */
+export const onlineHatalar = pgTable('online_hatalar', {
+  yoklamaId: integer('yoklama_id').notNull().references(() => onlineYoklamalar.id, { onDelete: 'cascade' }),
+  saat: integer('saat').notNull(),
+  no: text('no').notNull(),
+  sayi: integer('sayi').notNull().default(0)
+}, t => [primaryKey({ columns: [t.yoklamaId, t.saat, t.no] })]).enableRLS();
+
 /* ---------- Ödevler ---------- */
 /** Bir dersin bir sınıfa verdiği ödev. "+/-" ödevinde işaret (+ yaptı, Y yarım, - yapmadı), not ödevinde 0–max puan girilir. */
 export const odevler = pgTable('odevler', {

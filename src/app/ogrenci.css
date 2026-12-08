@@ -429,3 +429,23 @@ body:has(.op)::before, body:has(.op)::after { display:none; }
 .giris-alt { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; margin-top:18px; padding-top:14px; border-top:1px solid #eef1f6; font-size:13px; }
 .giris-alt a { color:var(--brand, #2e3192); font-weight:600; text-decoration:none; }
 .giris-alt a:hover { text-decoration:underline; }
+
+/* Online yoklama kartı */
+.oyk { border:2px solid var(--brand); margin:0 0 16px; box-shadow:0 8px 24px -14px rgba(46,49,146,.45); }
+.oyk.tamam { border-color:var(--ok); box-shadow:none; }
+.oyk-ust { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+.oyk-ust b { font-size:17px; color:var(--brand); }
+.oyk-ust span { color:var(--soluk); font-size:14px; }
+.oyk-sure { margin-top:4px; font-size:14px; font-weight:600; color:var(--accent); }
+.oyk-etiket { display:block; margin:14px 0 6px; font-size:14px; font-weight:600; color:var(--koyu); }
+.oyk-cizim { display:block; width:100%; aspect-ratio:1000 / 375; background:#fff; border:2px dashed #b9bfdc; border-radius:12px; touch-action:none; cursor:crosshair; }
+.oyk-temizle { margin-top:6px; padding:6px 12px; border:1px solid var(--cizgi); border-radius:8px; background:#fff; color:var(--koyu); font-size:13px; }
+.oyk-temizle:disabled { opacity:.5; }
+.oyk-gonder { display:flex; gap:10px; }
+.oyk-kod { width:9ch; min-width:0; padding:10px 12px; border:2px solid #b9bfdc; border-radius:10px; font:700 26px/1 ui-monospace,Consolas,monospace; letter-spacing:.2em; text-align:center; color:var(--koyu); background:#fff; }
+.oyk-kod:focus { outline:none; border-color:var(--brand); }
+.oyk-dugme { flex:1; padding:12px 16px; border:0; border-radius:10px; background:var(--brand); color:#fff; font-size:16px; font-weight:700; }
+.oyk-dugme:disabled { opacity:.6; }
+.oyk-mesaj { margin-top:12px; padding:10px 12px; border-radius:10px; font-size:14px; }
+.oyk-mesaj.ok { background:var(--ok-bg); color:var(--ok); font-weight:600; }
+.oyk-mesaj.hata { background:var(--err-bg); color:var(--err); }

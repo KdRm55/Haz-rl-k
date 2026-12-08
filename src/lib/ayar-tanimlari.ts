@@ -46,5 +46,7 @@ export const OG_BOLUM_TANIMLARI = [
   { ad: 'devamsizlik', anahtar: 'OGRENCI_GOSTER_DEVAMSIZLIK', baslik: 'Devamsızlığım',
     aciklama: 'Ders ders devamsızlık saatleri ve sınıra kalan hak (öğrenci yalnızca kendi devamsızlığını görür).' },
   { ad: 'odevler', anahtar: 'OGRENCI_GOSTER_ODEVLER', baslik: 'Ödevlerim',
-    aciklama: 'Ders ders verilen ödevler ve öğrencinin ödev notları (+ / yarım / - işaretleri ve puanlar; öğrenci yalnızca kendi notlarını görür).' }
+    aciklama: 'Ders ders verilen ödevler ve öğrencinin ödev notları (+ / yarım / - işaretleri ve puanlar; öğrenci yalnızca kendi notlarını görür).' },
+  { ad: 'online', anahtar: 'OGRENCI_GOSTER_ONLINE_YOKLAMA', baslik: 'Online yoklama',
+    aciklama: 'Online derste hocanın açtığı yoklama kartı (ekrandaki kod + el yazısıyla öğrenci numarası). Kapalıyken öğrenci online yoklamaya katılamaz.' }
 ] as const;
