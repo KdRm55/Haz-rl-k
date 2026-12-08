@@ -90,6 +90,17 @@ export function acilmayanSaatleriKoru(oneri: { yok1: string[]; yok2: string[] },
   return { yok1: sec(1, oneri.yok1, mevcut?.yok1), yok2: sec(2, oneri.yok2, mevcut?.yok2) };
 }
 
+/**
+ * Online yoklama açılabilir mi? (null: evet, metin: neden açılamadığı)
+ * Bugünkü ders her zaman; geçmişteki ders yalnızca yoklaması girilmemişse ya da "yapılmadı" işaretliyse (online telafi;
+ * sonuç dersin kendi tarihine yazılır). Daha önce online açılmış bir ders, kaydedildikten sonra da yeniden açılabilir.
+ */
+export function onlineAcilabilir(iso: string, bugun: string, kayit: { durum: string } | null, onlineVar: boolean): string | null {
+  if (iso > bugun) return 'İleri tarihli bir ders için online yoklama açılamaz.';
+  if (iso === bugun || onlineVar || !kayit || kayit.durum === 'Yapılmadı') return null;
+  return 'Bu dersin yoklaması daha önce girilmiş. Online yoklama yalnızca yoklaması girilmemiş ya da "ders yapılmadı" işaretli geçmiş derslere açılabilir.';
+}
+
 /** Uyarı işaretleri (kesin kanıt değil): aynı cihazdan aynı ders saatinde başka öğrenci, geç kod. */
 export function supheler(k: { no: string; saat: Saat; cihaz: string; gec: boolean }[]) {
   const out: Record<string, string[]> = {};

@@ -202,10 +202,10 @@ export async function onlineYoklamaYaz(ot: Oturum, p: KayitGirdisi) {
   return kaydetIc(ot, p, 'Online', true, siniflar, prg);
 }
 
-/** Bir oturumun kayıtlı yoklaması (yok listeleri, izinliler, sürüm); yoksa null. */
+/** Bir oturumun kayıtlı yoklaması (yok listeleri, izinliler, sürüm, durum); yoksa null. */
 export async function yoklamaKaydiOku(anahtar: string) {
-  const [r] = await vt().select({ yok1: schema.yoklamalar.yok1, yok2: schema.yoklamalar.yok2, izinli: schema.yoklamalar.izinli, surum: schema.yoklamalar.surum })
-    .from(schema.yoklamalar).where(eq(schema.yoklamalar.anahtar, anahtar));
+  const [r] = await vt().select({ yok1: schema.yoklamalar.yok1, yok2: schema.yoklamalar.yok2, izinli: schema.yoklamalar.izinli, surum: schema.yoklamalar.surum,
+    durum: schema.yoklamalar.durum }).from(schema.yoklamalar).where(eq(schema.yoklamalar.anahtar, anahtar));
   return r ?? null;
 }
 

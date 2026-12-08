@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  acikPencere, acilmayanSaatleriKoru, kodGecerli, kodUret, supheler, yaziDenetle, yokListeleri, type Yazi
+  acikPencere, acilmayanSaatleriKoru, onlineAcilabilir, kodGecerli, kodUret, supheler, yaziDenetle, yokListeleri, type Yazi
 } from '@/lib/online-yoklama-kurallari';
 
 const T = 1_796_000_010_000;   // bir 30 sn diliminin başı (1_796_000_010_000 / 30_000 tam sayı)
@@ -98,5 +98,23 @@ describe('şüpheler', () => {
   });
   it('geç kod işaretlenir', () => {
     expect(supheler([{ no: '5', saat: 2, cihaz: 'z', gec: true }])['5'].join(' ')).toContain('Geç kod');
+  });
+});
+
+describe('online yoklama açılabilir mi', () => {
+  const B = '2026-12-08';
+  it('bugünkü ders her zaman açılır', () => {
+    expect(onlineAcilabilir('2026-12-08', B, { durum: 'Yapıldı' }, false)).toBeNull();
+  });
+  it('ileri tarihli ders açılmaz', () => {
+    expect(onlineAcilabilir('2026-12-09', B, null, false)).toContain('İleri tarihli');
+  });
+  it('geçmişte yoklaması girilmemiş ya da yapılmadı işaretli ders açılır', () => {
+    expect(onlineAcilabilir('2026-12-01', B, null, false)).toBeNull();
+    expect(onlineAcilabilir('2026-12-01', B, { durum: 'Yapılmadı' }, false)).toBeNull();
+  });
+  it('geçmişte yoklaması girilmiş ders açılmaz; daha önce online açıldıysa açılır', () => {
+    expect(onlineAcilabilir('2026-12-01', B, { durum: 'Yapıldı' }, false)).toContain('girilmiş');
+    expect(onlineAcilabilir('2026-12-01', B, { durum: 'Yapıldı' }, true)).toBeNull();
   });
 });

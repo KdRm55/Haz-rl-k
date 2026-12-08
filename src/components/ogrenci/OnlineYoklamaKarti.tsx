@@ -71,7 +71,7 @@ function Kart({ p, yenile }: { p: Pencere; yenile: () => void }) {
     yenile();   // alındı / kilitlendi durumu hemen görünsün
   }
 
-  const ust = <div className="oyk-ust"><b>Online yoklama</b><span>{p.ders} · {p.sinif} · {p.saat}. ders</span></div>;
+  const ust = <div className="oyk-ust"><b>Online yoklama</b><span>{p.ders}{p.gecmisTarih ? ` · ${p.gecmisTarih} dersi (telafi)` : ''} · {p.sinif} · {p.saat}. ders</span></div>;
   if (p.alindi) return <section className="op-kart oyk tamam">{ust}<div className="oyk-mesaj ok">Katılımın alındı ✓ ({p.saat}. ders)</div></section>;
   if (p.kilitli) return <section className="op-kart oyk">{ust}<div className="oyk-mesaj hata">Çok fazla hatalı kod girdin. Hocana bildir.</div></section>;
   return (

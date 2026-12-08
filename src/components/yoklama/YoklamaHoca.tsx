@@ -140,7 +140,7 @@ function Editor({ d, admin, hoca, kapat, kaydedildi, kirli, setKirli, bugun, onl
         <span className="yk-sayac">{sayac}</span>
         <span className="yk-dug">
           {admin && d.kayitli && <button type="button" className="btn btn-tehlike" onClick={sil}>Yoklamayı sil</button>}
-          {o.iso === bugun && <button type="button" className="btn btn-secondary" onClick={() => onlineAc({ iso: o.iso, sinif: o.sinif, saat: o.saat, ders: o.ders, hoca: o.hoca || hoca, tur: o.tur })}>Online yoklama</button>}
+          {(o.iso === bugun || (o.iso < bugun && (!d.kayitli || d.durum === 'Yapılmadı'))) && <button type="button" className="btn btn-secondary" onClick={() => onlineAc({ iso: o.iso, sinif: o.sinif, saat: o.saat, ders: o.ders, hoca: o.hoca || hoca, tur: o.tur })}>Online yoklama</button>}
           <button type="button" className="btn btn-secondary" onClick={() => { if (kirli && !confirm('Kaydedilmemiş değişiklikler silinecek. Kapatılsın mı?')) return; kapat(); }}>Kapat</button>
           <button type="button" className="btn btn-primary" disabled={d.gelecek || bekliyor} onClick={kaydet}>{bekliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>
         </span>
@@ -227,7 +227,8 @@ export function YoklamaHoca({ b, yetkiHatasi }: { b: HocaBaslangic; yetkiHatasi:
   };
   const secili = ed && typeof ed === 'object' ? ed.d.anahtar : '';
   const girilmedi = h ? h.oturumlar.filter(o => !o.kayitli && o.iso <= h.bugun).length : 0;
-  const bugunkuler = h ? h.oturumlar.filter(o => o.iso === h.bugun) : [];
+  // Bugünkü dersler ve yoklaması girilmemiş / yapılmadı işaretli geçmiş dersler (online telafi)
+  const onlineAdaylar = h ? h.oturumlar.filter(o => o.iso === h.bugun || (o.iso < h.bugun && (!o.kayitli || o.durum === 'Yapılmadı'))) : [];
 
   return (
     <>
@@ -248,13 +249,14 @@ export function YoklamaHoca({ b, yetkiHatasi }: { b: HocaBaslangic; yetkiHatasi:
         {h && !h.oturumlar.length && <div className="empty-note" style={{ marginTop: 18 }}>{h.weekStart} haftasında programda bu öğretim elemanına ait ders yok.</div>}
         {h && h.oturumlar.length > 0 && (
           <>
-            {bugunkuler.length > 0 && (
+            {onlineAdaylar.length > 0 && (
               <div className="oy-bugun">
-                <strong>Online ders mi yapıyorsunuz?</strong> Bugünkü dersler için online yoklama:
-                <span>{bugunkuler.map(o => (
+                <strong>Online ders mi yapıyorsunuz?</strong> Bugünkü dersler ve yoklaması girilmemiş geçmiş dersler için online yoklama
+                (geçmiş dersin sonucu kendi tarihine yazılır):
+                <span>{onlineAdaylar.map(o => (
                   <button key={o.anahtar} type="button" className="btn btn-secondary"
                     onClick={() => onlineAc({ iso: o.iso, sinif: o.sinif, saat: o.saat, ders: o.ders, hoca: o.hoca, tur: o.tur })}>
-                    {o.saat} · {o.sinif} · {o.ders}</button>
+                    {o.iso !== h.bugun && <>{o.gun} {o.tarih} · </>}{o.saat} · {o.sinif} · {o.ders}</button>
                 ))}</span>
               </div>
             )}

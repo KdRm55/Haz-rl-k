@@ -10,7 +10,7 @@ import { ayarlarOku } from './ogrenci';
 import { gorunum } from './ogrenci-kurallari';
 import { islemKaydet, oturum, oturumGerekli, yetkiGerekli, type Oturum } from './oturum';
 import {
-  acikPencere, acilmayanSaatleriKoru, HATA_SINIR, kodGecerli, PENCERE_DK, supheler, yaziDenetle, yokListeleri, type Pencere, type Saat, type Yazi
+  acikPencere, acilmayanSaatleriKoru, HATA_SINIR, onlineAcilabilir, kodGecerli, PENCERE_DK, supheler, yaziDenetle, yokListeleri, type Pencere, type Saat, type Yazi
 } from './online-yoklama-kurallari';
 import { bugunIso, onlineYoklamaYaz, oturumDenetle, yoklamaKaydiOku, type OturumGirdisi } from './yoklama';
 import { isoTr, noListesi } from './yoklama-kurallari';
@@ -44,13 +44,17 @@ async function durum(r: Satir) {
 }
 export type OnlineDurum = Awaited<ReturnType<typeof durum>>;
 
-/** Bugünkü bir ders oturumu için online yoklamayı açar (varsa olanı döndürür). */
+/**
+ * Bir ders oturumu için online yoklamayı açar (varsa olanı döndürür). Bugünkü ders ya da yoklaması girilmemiş /
+ * "yapılmadı" işaretli geçmiş ders (online telafi; sonuç dersin kendi tarihine yazılır).
+ */
 export async function onlineAc(o: OturumGirdisi) {
   const ot = await hocaOturumu();
   const d = await oturumDenetle(ot, o ?? {} as OturumGirdisi);
-  if (o.iso !== bugunIso()) throw new KullaniciHatasi('Online yoklama yalnızca bugünkü ders için açılabilir.');
   const db = vt();
   const [var_] = await db.select().from(schema.onlineYoklamalar).where(eq(schema.onlineYoklamalar.anahtar, d.anahtar));
+  const engel = onlineAcilabilir(o.iso, bugunIso(), await yoklamaKaydiOku(d.anahtar), !!var_);
+  if (engel) throw new KullaniciHatasi(engel);
   if (var_) return durum(var_);
   const [r] = await db.insert(schema.onlineYoklamalar).values({
     anahtar: d.anahtar, tarih: o.iso, saat: d.saat, ders: d.ders, sinif: d.sinif.ad, hoca: d.hoca, tur: d.tur,
@@ -68,7 +72,6 @@ async function pencereYaz(r: Satir, pencereler: Pencere[], ek: { kapandi?: boole
 export async function pencereBaslat(id: number, saatHam: number, dakika = PENCERE_DK) {
   const ot = await hocaOturumu();
   const r = await kayitGetir(ot, id);
-  if (r.tarih !== bugunIso()) throw new KullaniciHatasi('Bu online yoklamanın günü geçti.');
   const saat = saatOku(saatHam), simdi = Date.now();
   const dk = Math.min(30, Math.max(1, Number(dakika) || PENCERE_DK));
   const digerleri = r.pencereler.filter(p => p.saat !== saat).map(p => (p.bit > simdi ? { ...p, bit: simdi } : p));
@@ -166,14 +169,14 @@ async function ogrenciOturumu() {
   return o;
 }
 
-/** Öğrencinin sınıfı için bugün açık olan pencere (yoksa null). */
+/** Öğrencinin sınıfı için şu an açık pencere (yoksa null); geçmiş bir dersin online telafisi de olabilir. */
 async function acikOlan(no: string) {
   if (!gorunum(await ayarlarOku()).online) return null;
   const s = (await aktifSiniflar()).find(x => x.ogrenciler.some(o => o.no === no));
   if (!s) return null;
   const simdi = Date.now();
   const satirlar = await vt().select().from(schema.onlineYoklamalar)
-    .where(and(eq(schema.onlineYoklamalar.tarih, bugunIso()), eq(schema.onlineYoklamalar.sinif, s.ad), eq(schema.onlineYoklamalar.kapandi, false)));
+    .where(and(eq(schema.onlineYoklamalar.sinif, s.ad), eq(schema.onlineYoklamalar.kapandi, false)));
   for (const r of satirlar) {
     const p = acikPencere(r.pencereler, simdi);
     if (p) return { r, p };
@@ -199,7 +202,9 @@ export async function ogrenciOnlinePencere() {
   if (!a) return null;
   const saat = a.p.saat;
   return {
-    id: a.r.id, ders: a.r.ders, sinif: a.r.sinif, saat, kalanSn: Math.max(0, Math.round((a.p.bit - Date.now()) / 1000)),
+    id: a.r.id, ders: a.r.ders, sinif: a.r.sinif, saat,
+    gecmisTarih: a.r.tarih < bugunIso() ? isoTr(a.r.tarih) : '',   // geçmiş dersin online telafisi
+    kalanSn: Math.max(0, Math.round((a.p.bit - Date.now()) / 1000)),
     alindi: await katildi(a.r.id, saat, o.ogrenciNo), kilitli: (await hataSayisi(a.r.id, saat, o.ogrenciNo)) >= HATA_SINIR
   };
 }

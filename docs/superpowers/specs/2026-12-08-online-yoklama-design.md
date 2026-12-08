@@ -192,3 +192,12 @@ yoklama `yoklamalar`a kaydedildikten sonra dönem sonunda silinebilir.
 - Yerel PostgreSQL ile uçtan uca: bir hoca + iki öğrenci hesabı. Pencere aç → biri doğru kod + yazı,
   biri yanlış kod → gözden geçir → kaydet → öğrenci "Devamsızlık" ekranında sonucu gör.
 - Telefon görünümünde öğrenci kartı (çizim alanı başparmakla yazılabiliyor mu).
+
+## 13. Ek (08.12.2026): Geçmiş dersler için online telafi
+
+Kullanıcı onayıyla eklendi. Online yoklama, bugünkü derslere ek olarak **yoklaması girilmemiş** ya da **"ders yapılmadı"**
+işaretli geçmiş derslere de açılabilir. Pencereler ve kod ders anında (bugün) açılır; sonuç dersin **kendi tarihine**
+"Online" kaynağıyla yazılır, "yapılmadı" kaydı "yapıldı"ya döner. Yoklaması girilmiş geçmiş derslere açılmaz (kazara
+üzerine yazmayı önlemek için); daha önce online açılmış bir ders yeniden açılabilir. İleri tarihli derslere açılmaz.
+Hoca bu dersleri haftalık listedeki "Online ders mi yapıyorsunuz?" kutusundan ya da yoklama ekranındaki "Online yoklama"
+düğmesinden açar; öğrenci kartında dersin asıl tarihi "(telafi)" notuyla görünür. Kural: `onlineAcilabilir()`.

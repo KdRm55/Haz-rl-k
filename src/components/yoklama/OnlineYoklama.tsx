@@ -11,6 +11,7 @@ import { kodUret, suAnAcik, type Saat, type Yazi } from '@/lib/online-yoklama-ku
 import type { OturumGirdisi } from '@/lib/yoklama';
 import { YaziGorunumu } from './YaziGorunumu';
 
+const bugunIstanbul = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
 const sure = (sn: number) => Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0');
 
 function Gecmis({ no, yetkiHatasi }: { no: string; yetkiHatasi: (r: Sonuc<unknown>) => boolean }) {
@@ -152,6 +153,7 @@ export function OnlineYoklama({ oturum, yetkiHatasi, kapat, kaydedildi }: {
       <div className="yk-ed-bas">
         <h3 id="oyBaslik">Online yoklama · {o.sinif} · {o.ders}</h3>
         <div className="yk-alt">{o.tarih}{o.saat ? ' · ' + o.saat : ''} · {o.hoca}{o.tur === 'Telafi' && <> · <strong>Telafi</strong></>}{durum.kapandi && <> · <strong>Kaydedildi</strong></>}</div>
+        {o.iso < bugunIstanbul() && <div className="oy-uyari" style={{ margin: '8px 0 0' }}>Geçmiş dersin online telafisi: yoklama şimdi alınır, sonuç {o.tarih} tarihli derse yazılır.</div>}
       </div>
       {g ? <Gozden id={durum.id} g={g} yetkiHatasi={yetkiHatasi} geri={() => setG(null)} kaydedildi={m => { setG(null); onlineDurumIslemi(durum.id).then(al); kaydedildi(m); }} /> : (
         <>
