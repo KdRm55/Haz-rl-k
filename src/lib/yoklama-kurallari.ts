@@ -230,3 +230,38 @@ export function tasinanKayit<T extends { iso: string; saat: string }>(hedef: T, 
   const i = sirala(hedefler).indexOf(hedef);
   return i < 0 ? null : sirala(eskiler)[i] ?? null;
 }
+
+/* ---------- Ders ders yoklama Excel'i ---------- */
+const GUN_KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+export type ExcelOgrencisi = { no: string; adi: string; soyadi: string; not: string };
+
+/**
+ * Bir sınıfın bir dersinin bütün yoklamaları tek tablo: satırda öğrenci, sütunda ders oturumu (haftasıyla).
+ * Hücre: gelinmeyen ders saati (0, 1, 2); izinli "İ"; listede yoksa ya da ders yapılmadıysa boş.
+ * Hafta numarası dönem başlangıcının haftasından sayılır (verilmezse ilk yoklamanın haftası 1. hafta).
+ * Kayıtlar tarih ve saate göre sıralı gelmelidir.
+ */
+export function dersYoklamaTablosu(kayitlar: YoklamaKaydi[], ogrenciler: ExcelOgrencisi[], baslangic: string): (string | number)[][] {
+  const ilk = pazartesi(baslangic || kayitlar[0]?.iso || '2000-01-03');
+  const hafta = (iso: string) => Math.floor((isoGun(pazartesi(iso)).getTime() - isoGun(ilk).getTime()) / (7 * 86400000)) + 1;
+  const notVar = ogrenciler.some(o => o.not);
+  const sol = ['Öğrenci No', 'Adı', 'Soyadı'];
+  const bos = sol.map(() => '');
+  const satirlar: (string | number)[][] = [
+    [...sol.slice(0, -1), 'Hafta →', ...kayitlar.map(k => hafta(k.iso) + '. hafta'), 'Toplam yok (saat)', 'İzinli (saat)', ...(notVar ? ['Not'] : [])],
+    [...bos.slice(0, -1), 'Tarih →', ...kayitlar.map(k => isoTr(k.iso).slice(0, 5) + ' ' + GUN_KISA[GUN_ADLARI.indexOf(gunAdi(k.iso))])],
+    [...sol, ...kayitlar.map(k => k.durum === YOK_DURUM.YAPILMADI ? 'Yapılmadı' : (k.saat || '') + (k.tur === YOK_TUR.TELAFI ? ' (telafi)' : ''))]
+  ];
+  for (const o of ogrenciler) {
+    let yok = 0, izinli = 0;
+    const h = kayitlar.map(k => {
+      if (k.durum === YOK_DURUM.YAPILMADI || !k.liste.includes(o.no)) return '';
+      const saat = Number(k.yok1.includes(o.no)) + Number(k.yok2.includes(o.no));
+      if (saat && k.izinli.includes(o.no)) { izinli += saat; return 'İ'; }
+      yok += saat;
+      return saat;
+    });
+    satirlar.push([o.no, o.adi, o.soyadi, ...h, yok, izinli, ...(notVar ? [o.not] : [])]);
+  }
+  return satirlar;
+}

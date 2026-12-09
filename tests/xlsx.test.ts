@@ -42,3 +42,21 @@ describe('xlsx okuyucu', () => {
     expect(k.satirlar('İkinci')).toEqual([[], ['', 'x']].map(r => [...r, ...Array(2 - r.length).fill('')]));
   });
 });
+
+describe('xlsx yazıcı', () => {
+  it('birden çok sayfa yazar; sayfa adları düzeltilir, baştaki sıfır korunur', async () => {
+    const { xlsxYazSayfalar, sayfaAdlari } = await import('@/lib/xlsx-yaz');
+    expect(sayfaAdlari(['A/B: [x]', 'Hazırlık A - Kıraat ve Tecvid Uygulaması', 'Hazırlık A - Kıraat ve Tecvid Uygulaması', ''])).toEqual(
+      ['A B x', 'Hazırlık A - Kıraat ve Tecvid U', 'Hazırlık A - Kıraat ve Tecvid 2', 'Sayfa']);
+    const v = await xlsxYazSayfalar([
+      { ad: 'Kıraat', satirlar: [['Hafta'], ['No', 'Ad', 'S1'], ['0123', 'Ayşe', 2]], baslikSatiri: 2, sabitSutun: 2 },
+      { ad: 'Sarf', satirlar: [['No'], ['5']] }
+    ]);
+    const k = await xlsxOku(v);
+    expect(k.sayfalar).toEqual(['Kıraat', 'Sarf']);
+    expect(k.satirlar('Kıraat')[2]).toEqual(['0123', 'Ayşe', '2']);
+    expect(k.satirlar('Sarf')[1]).toEqual(['5']);
+    const w = await new ExcelJS.Workbook().xlsx.load(Buffer.from(v) as unknown as ArrayBuffer);
+    expect(w.getWorksheet('Kıraat')!.views[0]).toMatchObject({ state: 'frozen', xSplit: 2, ySplit: 2 });
+  });
+});

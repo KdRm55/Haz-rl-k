@@ -9,6 +9,7 @@ import type { OturumGirdisi, YoklamaEditoru, YoklamaHaftasi } from '@/lib/yoklam
 import { YOKLAMA_HOCA_CSS } from './stil';
 import { OgrenciYoklamasi } from './OgrenciYoklamasi';
 import { YoklamaDokumu } from './YoklamaDokumu';
+import { YoklamaExcel } from './YoklamaExcel';
 import { Tarama } from './Tarama';
 import { HaftalikToplu } from './HaftalikToplu';
 import { OnlineYoklama } from './OnlineYoklama';
@@ -301,6 +302,7 @@ export function YoklamaHoca({ b, yetkiHatasi }: { b: HocaBaslangic; yetkiHatasi:
       <OgrenciYoklamasi yetkiHatasi={yetkiHatasi} />
 
       <YoklamaDokumu hoca={hoca} yetkiHatasi={yetkiHatasi} />
+      <YoklamaExcel hoca={hoca} yetkiHatasi={yetkiHatasi} />
 
 <div ref={edRef}>
         {online && <OnlineYoklama key={online.anahtar} oturum={online.o} yetkiHatasi={yetkiHatasi} kapat={() => setOnline(null)}

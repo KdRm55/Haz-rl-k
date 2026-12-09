@@ -121,6 +121,7 @@ export async function syTaniIslemi(no: string) { return sar(() => sye.syTani(no,
 export async function yoklamaAyarlariIslemi() { return sar(() => yk.yoklamaAyarlari()); }
 export async function yoklamaAyarKaydetIslemi(p: { yuzde: number; hafta: number; baslangic: string }) { return sar(() => yk.yoklamaAyarKaydet(p)); }
 export async function yoklamaRaporuIslemi(sinif: string) { return sar(() => yk.yoklamaRaporu(String(sinif))); }
+export async function sinifYoklamaExcelIslemi(sinif: string) { return sar(() => yk.yoklamaExcel('', String(sinif))); }
 export async function yoklamaEksiklerIslemi() { return sar(() => yk.yoklamaEksikler()); }
 export async function taramaArsiviIslemi() { return sar(() => yk.taramaArsivi()); }
 export async function taramaArsiviSilIslemi() { return sar(() => yk.taramaArsiviSil()); }

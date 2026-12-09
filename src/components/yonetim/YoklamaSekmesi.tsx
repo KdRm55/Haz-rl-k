@@ -3,7 +3,7 @@
 /** Yönetim paneli · "Yoklama" sekmesi (Apps Script YoklamaPanel.html karşılığı). */
 import { useCallback, useState } from 'react';
 import {
-  taramaArsiviIslemi, taramaArsiviSilIslemi, onlineKayitSayisiIslemi, onlineYazilariSilIslemi, yoklamaAyarKaydetIslemi, yoklamaAyarlariIslemi, yoklamaEksiklerIslemi, yoklamaRaporuIslemi
+  sinifYoklamaExcelIslemi, taramaArsiviIslemi, taramaArsiviSilIslemi, onlineKayitSayisiIslemi, onlineYazilariSilIslemi, yoklamaAyarKaydetIslemi, yoklamaAyarlariIslemi, yoklamaEksiklerIslemi, yoklamaRaporuIslemi
 } from '@/app/yonetim/islemler';
 import { Tarama } from '@/components/yoklama/Tarama';
 import { blobIndir } from '@/lib/yazdirma/ortak';
@@ -137,6 +137,40 @@ function Rapor({ siniflar }: { siniflar: string[] }) {
   );
 }
 
+function DersExcel({ siniflar }: { siniflar: string[] }) {
+  const cagir = useCagir();
+  const [sinif, setSinif] = useState('');
+  const [durum, setDurum] = useState('');
+  const [bekliyor, setBekliyor] = useState(false);
+  async function indir() {
+    setBekliyor(true); setDurum('Yoklamalar okunuyor…');
+    try {
+      const r = await cagir(sinifYoklamaExcelIslemi(sinif));
+      if (!r.ok) { setDurum(r.hata); return; }
+      if (!r.veri.sayfalar.length) { setDurum('Bu seçim için girilmiş yoklama yok.'); return; }
+      const { yoklamaExcelIndir } = await import('@/lib/yoklama-excel');
+      await yoklamaExcelIndir(r.veri);
+      setDurum(`İndirildi: ${r.veri.sayfalar.length} sayfa (${r.veri.sayfalar.map(s => (sinif ? '' : s.sinif + ' · ') + s.ders).join(', ')}).`);
+    } catch (e) {
+      setDurum('Excel oluşturulamadı: ' + (e instanceof Error ? e.message : String(e)));
+    } finally { setBekliyor(false); }
+  }
+  return (
+    <div className="adim">
+      <div className="bolum-baslik">Ders ders yoklama (Excel)</div>
+      <p className="aciklama">Seçilen sınıfın her dersi ayrı sayfada, dönem başından bugüne bütün haftaların yoklaması: sütunlar ders oturumları, hücrede gelinmeyen ders saati (0, 1, 2) ya da izinli (İ). Bütün öğretim elemanlarının girdiği yoklamalar alınır.</p>
+      <div className="yp-form">
+        <div className="yp-alan"><label htmlFor="ypExcelSinif">Sınıf</label>
+          <select id="ypExcelSinif" value={sinif} onChange={e => setSinif(e.target.value)}>
+            <option value="">Bütün sınıflar</option>{siniflar.map(s => <option key={s} value={s}>{s}</option>)}
+          </select></div>
+        <button type="button" className="btn btn-primary" disabled={bekliyor} onClick={indir}>{bekliyor ? 'Hazırlanıyor…' : 'Excel indir'}</button>
+      </div>
+      {durum && <div className={durum.endsWith('…') ? 'durum' : durum.startsWith('İndirildi') ? 'yp-not' : 'hata-kutu'}>{durum}</div>}
+    </div>
+  );
+}
+
 function Arsiv() {
   const cagir = useCagir();
   const [k, setK] = useState<TaramaArsivi | string | null>(null);
@@ -234,6 +268,7 @@ export function YoklamaSekmesi() {
       <style>{YP_CSS}</style>
       <Ayarlar a={a} degisti={setVeri} />
       <Rapor siniflar={a.siniflar} />
+      <DersExcel siniflar={a.siniflar} />
       <div className="adim"><Tarama /></div>
       <Arsiv />
       <OnlineArsiv />

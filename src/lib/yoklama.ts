@@ -12,9 +12,9 @@ import { ogrenciAyarlari } from './ogrenci-kurallari';
 import { dersAtanmis, hocaKapsami, islemKaydet, kimAdi, oturumGerekli, yetkiGerekli, type Oturum, type Rol } from './oturum';
 import type { SinifOgrencili } from './sirku-kurallari';
 import {
-  devamsizlikHesapla, eksikOturumlar, evrakNoUret, gelmeyenSayisi, gunAdi, haftalikDersSaatleri, isoEkle, isoGecerli, isoTr, noListesi,
+  devamsizlikHesapla, dersYoklamaTablosu, eksikOturumlar, evrakNoUret, gelmeyenSayisi, gunAdi, haftalikDersSaatleri, isoEkle, isoGecerli, isoTr, noListesi,
   ogrenciYoklamaDegistir, oturumAnahtari, tasinanKayit, ozet, pazartesi, programdaVar, programOturumlari, sinirHesapla, trIso, yokAyarCoz, yoklamaBirlestir,
-  YOK_DURUM, YOK_TUR, type YokDurum, type YoklamaKaydi, type YokTur
+  YOK_DURUM, YOK_TUR, type ExcelOgrencisi, type YokDurum, type YoklamaKaydi, type YokTur
 } from './yoklama-kurallari';
 
 type Vt = ReturnType<typeof vt>;
@@ -367,6 +367,44 @@ export async function hocaYoklamaDokumu(teacher: string, basHam?: string, bitHam
   };
 }
 export type HocaYoklamaDokumu = Awaited<ReturnType<typeof hocaYoklamaDokumu>>;
+
+/**
+ * Ders ders yoklama Excel'i: her sınıf + ders için dönem başından bugüne bütün haftaların tablosu.
+ * Öğretim elemanı yalnızca kendi girdiği (kendi adına) yoklamaları alır; yönetici öğretim elemanı boş bırakıp bir sınıfın
+ * (ya da bütün sınıfların) bütün derslerini alabilir.
+ */
+export async function yoklamaExcel(teacherHam: string, sinifHam: string) {
+  const ot = await oturumGerekli(HOCA_ROLLERI);
+  const teacher = String(teacherHam ?? '').trim(), sinifAd = String(sinifHam ?? '').trim();
+  if (teacher) hocaKapsami(ot, teacher);
+  else if (ot.tur !== 'admin') throw new KullaniciHatasi('Öğretim elemanı seçilmedi.');
+  const db = vt();
+  const ayar = yokAyarCoz(await ayarlarOku(db));
+  const [siniflar, tum] = await Promise.all([aktifSiniflar(), donemKayitlari(db, ayar.baslangic)]);
+  const hn = basNorm(teacher);
+  const k = tum.filter(x => (!teacher || basNorm(x.hoca) === hn) && (!sinifAd || x.sinif === sinifAd) && dersAtanmis(ot, x.ders))
+    .sort((a, b) => a.iso.localeCompare(b.iso) || a.saat.localeCompare(b.saat, 'tr'));
+  // Sınıf listesinde olmayıp yoklamada geçen öğrencilerin adları (kaydı silinenler tabloya girmez)
+  const simdiki = new Map(siniflar.flatMap(s => s.ogrenciler.map(o => [o.no, s.ad] as const)));
+  const disari = [...new Set(k.flatMap(x => x.liste).filter(n => !simdiki.has(n)))];
+  const isim = new Map((disari.length ? await db.select({ no: schema.ogrenciler.no, adi: schema.ogrenciler.adi, soyadi: schema.ogrenciler.soyadi, durum: schema.ogrenciler.durum })
+    .from(schema.ogrenciler).where(inArray(schema.ogrenciler.no, disari)) : []).map(o => [o.no, o]));
+  const sinifSira = (ad: string) => { const i = siniflar.findIndex(s => s.ad === ad); return i < 0 ? 999 : i; };
+  const gruplar = new Map<string, Kayit[]>();
+  k.forEach(x => { const g = x.sinif + '\u0000' + basNorm(x.ders); gruplar.set(g, [...(gruplar.get(g) ?? []), x]); });
+  const sayfalar = [...gruplar.values()].map(ks => {
+    const ad = ks[0].sinif, s = siniflar.find(z => z.ad === ad);
+    const ogrenciler: ExcelOgrencisi[] = (s?.ogrenciler ?? []).map(o => ({ no: o.no, adi: o.adi, soyadi: o.soyadi, not: '' }));
+    ks.forEach(x => x.liste.forEach(n => {
+      if (ogrenciler.some(o => o.no === n) || isim.get(n)?.durum === 'silindi') return;
+      const yeni = simdiki.get(n), o = isim.get(n) ?? siniflar.find(z => z.ad === yeni)?.ogrenciler.find(z => z.no === n);
+      ogrenciler.push({ no: n, adi: o?.adi ?? '', soyadi: o?.soyadi ?? '', not: yeni ? 'Şimdi ' + yeni + ' sınıfında' : 'Sınıfta değil' });
+    }));
+    return { sinif: ad, ders: ks[0].ders, oturum: ks.length, satirlar: dersYoklamaTablosu(ks, ogrenciler, ayar.baslangic) };
+  }).sort((a, b) => sinifSira(a.sinif) - sinifSira(b.sinif) || a.sinif.localeCompare(b.sinif, 'tr') || a.ders.localeCompare(b.ders, 'tr'));
+  return { teacher, sinif: sinifAd, baslangic: ayar.baslangic ? isoTr(ayar.baslangic) : '', bugun: isoTr(bugunIso()), sayfalar };
+}
+export type YoklamaExcel = Awaited<ReturnType<typeof yoklamaExcel>>;
 
 /* ---------- Evrak kaydı (QR) ---------- */
 export type EvrakSayfasi = {

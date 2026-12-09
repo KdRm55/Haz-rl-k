@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  devamsizlikHesapla, eksikOturumlar, EVRAK_ALFABE, evrakNoUret, gelmeyenSayisi, gunAdi, haftalikDersSaatleri, noListesi, oturumAnahtari, ozet, pazartesi,
+  dersYoklamaTablosu, devamsizlikHesapla, eksikOturumlar, EVRAK_ALFABE, evrakNoUret, gelmeyenSayisi, gunAdi, haftalikDersSaatleri, noListesi, oturumAnahtari, ozet, pazartesi,
   programdaVar, programOturumlari, sinirHesapla, trIso, yokAyarCoz, yoklamaBirlestir, type YoklamaKaydi
 } from '@/lib/yoklama-kurallari';
 import { homografi, uygula } from '@/lib/tarama/motor';
@@ -168,5 +168,28 @@ describe('sınıf değiştiren öğrencinin yoklaması', () => {
     expect(tasinanKayit(b2, yeni, eski)).toBe(a2);   // Salı ↔ Perşembe: haftanın 2. dersi
     expect(tasinanKayit(b3, yeni, eski)).toBe(a3);
     expect(tasinanKayit(b4, yeni, eski)).toBeNull(); // o hafta eski sınıfta 2. ders yok (öğrenci taşınmış)
+  });
+});
+
+describe('ders ders yoklama tablosu', () => {
+  const ogr = [{ no: '1', adi: 'Ayşe', soyadi: 'Kaya', not: '' }, { no: '2', adi: 'Ali', soyadi: 'Öz', not: '' }, { no: '3', adi: 'Can', soyadi: 'Ak', not: '' }];
+  it('hafta, tarih, saat başlıkları; hücrede gelinmeyen saat, izinli İ, listede yoksa boş', () => {
+    const t = dersYoklamaTablosu([
+      kayit({ iso: '2026-10-05', liste: ['1', '2'], yok1: ['2'], yok2: ['2'] }),
+      kayit({ iso: '2026-10-07', yok1: ['1'], yok2: ['3'], izinli: ['3'] }),
+      kayit({ iso: '2026-10-12', durum: 'Yapılmadı' }),
+      kayit({ iso: '2026-10-14', saat: '13.00', tur: 'Telafi', yok2: ['1'] })
+    ], ogr, '2026-09-29');
+    expect(t[0]).toEqual(['Öğrenci No', 'Adı', 'Hafta →', '2. hafta', '2. hafta', '3. hafta', '3. hafta', 'Toplam yok (saat)', 'İzinli (saat)']);
+    expect(t[1].slice(3)).toEqual(['05.10 Pzt', '07.10 Çar', '12.10 Pzt', '14.10 Çar']);
+    expect(t[2].slice(3)).toEqual(['09.00-10.30', '09.00-10.30', 'Yapılmadı', '13.00 (telafi)']);
+    expect(t[3]).toEqual(['1', 'Ayşe', 'Kaya', 0, 1, '', 1, 2, 0]);
+    expect(t[4]).toEqual(['2', 'Ali', 'Öz', 2, 0, '', 0, 2, 0]);
+    expect(t[5]).toEqual(['3', 'Can', 'Ak', '', 'İ', '', 0, 0, 1]);
+  });
+  it('dönem başlangıcı yoksa ilk yoklamanın haftası 1. hafta; not varsa Not sütunu', () => {
+    const t = dersYoklamaTablosu([kayit({ iso: '2026-11-04' }), kayit({ iso: '2026-11-10' })], [{ no: '1', adi: 'A', soyadi: 'B', not: 'Şimdi Hazırlık B sınıfında' }], '');
+    expect(t[0].slice(3)).toEqual(['1. hafta', '2. hafta', 'Toplam yok (saat)', 'İzinli (saat)', 'Not']);
+    expect(t[3].at(-1)).toBe('Şimdi Hazırlık B sınıfında');
   });
 });
